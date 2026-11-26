@@ -1,0 +1,281 @@
+#+TITLE: Main PCB --- component shortlist and KiCad plan (draft)
+#+STARTUP: showall
+
+# Working design note drafted with Claude on 2026-11-25 (AI Tier 2: reword
+# anything reused in an assessed report). Builds on docs/inverter-design.org
+# (6 Nov), which already fixes the power stage, current sensing and trip
+# circuit. This note adds the parts that file leaves open and plans the
+# schematic and layout. [GUESS] marks values not checked against a datasheet
+# or distributor today. Stock was NOT rechecked for anything new here.
+# Updated 25 Nov: motor is the FIT1034 (bought), factory assembly, 4-layer, 1U.
+
+* Design basis
+| Item             | Value                                                                                  | Source / status                                     |
+|------------------+----------------------------------------------------------------------------------------+-----------------------------------------------------|
+| Motor            | DFRobot FIT1034 (2804 gimbal): 220 rpm/V, 5.1 Ω and 2.8 mH line-to-line, 7 pole pairs, built-in AS5600 encoder | Bought by Tama (25 Nov). Data from docs/hobby-motor-report.org |
+| Speed case       | 1500 rpm, wheel J = 4.8e-5 kg·m², 0.59 J stored                                        | hobby-motor-report. *SFT-04 still says 600 rpm*     |
+| MCU              | Raspberry Pi Pico 2 W module, bought by Tama, hand-soldered after assembly          | Decision 6 Nov. *ELE-01 still says ESP32-S3*        |
+| Supply           | 4S protected 18650 pack, 12.0–16.8 V (2 cells on each of 2 opposite walls, for PHY-04 balance) | Tama 26 Nov. *PWR-04 and RA need updating* |
+| Board            | 4-layer, 1U, on the top or bottom face, all-in-one                                      | Tama 25 Nov (ELE-03 needs updating from 2-layer)    |
+| Assembly         | Factory-soldered (JLCPCB PCBA assumed), top side only, except the Pico 2 W which Tama hand-solders | Tama 25 Nov                          |
+| Comms            | BLE from the Pico 2 W (CYW43439)                                                       | ELE-04                                              |
+| Attitude sensing | On-board MEMS gyro, ≥ ±250 °/s, bias calibrated at rest                                | CTR-06                                              |
+
+Motor numbers used below:
+
+\[
+K_t = \frac{60}{2\pi K_v} = \frac{60}{2\pi \cdot 220} \approx 43\ \text{mN·m/A}
+\qquad
+I_{8\,\text{mN·m}} \approx 0.18\ \text{A}
+\qquad
+I_{\text{stall}} = \frac{16.8}{5.1} \approx 3.3\ \text{A}
+\]
+
+Rated torque ≈ 30 mN·m (300 g·cm, retailer page) → about 0.7 A. Firmware current limit: 0.7 A.
+
+Back-EMF reaches the bus (passive regen through the body diodes) at
+
+\[
+n = K_v V_{\text{bus}} = 220 \times 12.0 \approx 2640\ \text{rpm (empty pack)}
+\]
+
+so a 1500 rpm firmware cap keeps passive regen off. Active braking still needs the TVS and firmware limit.
+
+* 4S changes (26 Nov)
+| Item              | 3S design                 | 4S design                                         | Why                                                        |
+|-------------------+---------------------------+---------------------------------------------------+------------------------------------------------------------|
+| Bus range         | 9.0–12.6 V                | 12.0–16.8 V                                       | 4 cells                                                    |
+| TVS               | SMBJ13A                   | SMBJ18A (18 V standoff, 20 V min breakdown, ≤ 29.2 V clamp) | Must not conduct at 16.8 V                       |
+| DRV8300 GVDD      | Direct from VBUS          | 12 V LDO, e.g. 78L12 (SOT-89, 30 V+ input) [GUESS: or TI TPS7A4101] | TVS clamp can exceed GVDD's 21.5 V abs max |
+| Bus capacitors    | 25 V                      | 35 V (polymer bulk and ceramics on VBUS)          | Margin over the 29 V clamp                                 |
+| Vbus divider      | 68 k / 10 k               | 100 k / 10 k                                      | GP26 stays < 3.3 V at the clamp                            |
+| Motor drive       | Full duty                 | Firmware duty cap ≈ 12 / V_bus (≈ 71 % at full charge) | FIT1034 rated 12 V                                    |
+| Stall current     | 2.5 A                     | 3.3 A, still caught by the 1.5 A trip             | -                                                          |
+| Unchanged         | CSD88537ND (60 V), LMR51420 (36 V), AOD4185 (−40 V) + 15 V zener, INA181 (low side) | | Ratings already cover 4S                |
+
+GVDD LDO current: about \(6\,Q_g f_{\text{pwm}} \approx 6 \times 18\ \text{nC} \times 40\ \text{kHz} \approx 4\ \text{mA}\) plus driver quiescent, so a 100 mA 78L12 is ample. With about 1.7 V dropout, GVDD falls to about 10.3 V at an empty pack, still well above the DRV8300's 5 V minimum and enough for the MOSFETs (RDS(on) specified at 10 V).
+
+* What inverter-design.org already covers
+DRV8300 gate driver, 3 × CSD88537ND, 2 × INA240A1 + 20 mΩ in-line shunts, ADS8353 + REF5025, INA181A1 DC-link sense, TLV1704/TLV1701 trip + SN74LVC1G74 latch + 2 × SN74LVC08A gating, LMR51420 5 V buck, SMBJ13A. That design was sized for the Faulhaber (3.6 A stall); everything still works with the FIT1034 at lower current.
+
+Changes for the FIT1034 and factory assembly:
+- *AS5047P and encoder board: dropped.* The FIT1034's built-in AS5600 (12-bit, I2C, 3.3 V, GH1.25 4-pin) replaces them. No magnet or separate board needed.
+- *Trip threshold: lower from 2.5 A to 1.5 A.* At 2.5 A the hardware trip would sit exactly at stall current, so it would never fire on a stall. 1.5 A is about 2× rated (see Trip thresholds).
+- *Shunts: keep 20 mΩ.* Signal at 0.18 A is 72 mV after the INA240 (gain 20), resolution 0.095 mA per ADS8353 count. A 33 mΩ shunt would give 1.65× more signal and still cover the 1.5 A trip; optional.
+- *PWM frequency:* 2.8 mH gives about 0.03 A ripple at 40 kHz. 20 kHz would also be fine; keep 40 kHz unless switching loss matters.
+- *Packages:* factory assembly means the VQFN DRV8300DRGER (adjustable dead time) and the LGA gyro are fine.
+- *Sourcing:* every part must be in the assembler's library (LCSC for JLCPCB) or consigned (except the Pico, which is DNP). The 6 Nov list was checked at Mouser/RS/Farnell, not LCSC. *LCSC stock not checked* (blocked from here). Likely gaps: ADS8353 and INA240A1 [GUESS].
+- *Pico 2 W: hand-soldered by Tama* after factory assembly (Tama 25 Nov). Mark it DNP in the BOM/CPL so the assembler leaves the footprint empty.
+  - Footprint: official castellated SMD footprint, no socket (saves about 8 mm height). Lengthen pads ~0.5 mm outward [check the official footprint] for iron access.
+  - Keep a 2 mm clearance band round the module edge: no tall parts beside the pads.
+  - Nothing under the module: tent or avoid vias under it, since the Pico's bottom has exposed test pads (TP1–TP6) that could short.
+  - Antenna end at the board edge, copper keep-out on all layers.
+
+** Encoder (AS5600 in the FIT1034)
+- *Bus:* own bus, I2C0 on GP20/21, Fast-mode Plus 1 MHz. Fixed address 0x36. Pull-ups 2.2 kΩ to 3.3 V on the main board, DNP-able in case the encoder board already has them [check the FIT1034 encoder board].
+- *Read time:* about 40 bits per angle read at 1 MHz:
+
+\[
+t_{\text{read}} \approx 40\ \mu\text{s} \;\Rightarrow\; \text{encoder update} \le \sim 20\ \text{kHz}
+\]
+
+  Electrical frequency at 1500 rpm is only \(1500 \times 7 / 60 = 175\) Hz, so this is plenty. The MACE build found 100 kHz I2C too slow above about 800 rpm, so don't run it at default speed.
+- *Latency:* the AS5600's internal filter adds roughly 0.3–2 ms depending on its slow-filter setting [GUESS from datasheet order]. At 1500 rpm, 0.3 ms is about 2.7° mechanical, or 19° electrical. Set the fastest filter and compensate in firmware with \(\theta_{\text{comp}} = \theta + \omega t_{\text{lag}}\).
+- *Fallback:* the AS5600 OUT pin (PWM) could be read by PIO if I2C is too slow; needs the 4-pin lead re-wired [check pinout].
+
+* New parts --- shortlist
+** Gyro / IMU (CTR-06)
+Requirement check for CTR-01 (±1° held for 60 s, gyro only). Allowed residual bias:
+
+\[
+b_{\max} = \frac{1^\circ}{60\ \text{s}} \approx 0.017\ ^\circ/\text{s} = 60\ ^\circ/\text{h}
+\]
+
+Angle random walk over 60 s for noise density \(N\):
+
+\[
+\sigma_\theta \approx N\sqrt{t} \approx 0.003 \times \sqrt{60} \approx 0.02^\circ \quad (\text{negligible})
+\]
+
+The limit is bias drift with temperature after calibration. With a consumer MEMS tempco of about ±0.005 °/s/°C [GUESS, typical datasheet order]:
+
+\[
+\Delta T_{\max} \approx \frac{0.017}{0.005} \approx 3\ ^\circ\text{C}
+\]
+
+→ keep the gyro away from the power stage and buck, and log its die temperature for compensation. The FIT1034's 0.17 W winding heat helps here (Faulhaber was 0.78 W).
+
+| Part            | Axes           | Range          | Noise                                 | Interface       | Package             | Price        | Verdict                                                     |
+|-----------------+----------------+----------------+---------------------------------------+-----------------+---------------------+--------------+-------------------------------------------------------------|
+| TDK ICM-42688-P | 3 gyro + 3 acc | ±15.6–2000 °/s | 2.8 mdps/√Hz                          | SPI 24 MHz / I2C | LGA-14, 2.5 × 3 mm | ~£8 [GUESS]  | *Recommended.* Old sim's placeholder; temp sensor; FIFO + INT |
+| ST LSM6DSV16X   | 3 + 3          | ±125–4000 °/s  | ~2.8 mdps/√Hz [GUESS]                 | SPI / I2C       | LGA-14, 2.5 × 3 mm  | ~£6 [GUESS]  | Equivalent alternative                                      |
+| ADI ADXRS453    | Z only         | ±300 °/s       | ~0.01 °/√s ARW, 16 °/h bias stability | SPI             | SOIC-16 cavity      | ~£60 [GUESS] | Best bias stability. Fallback if drift fails CTR-01         |
+
+Plan: ICM-42688-P on SPI0, freed by dropping the AS5047P.
+- SPI0: GP16 MISO, GP17 CS, GP18 SCK, GP19 MOSI. INT1 → GP22.
+- External gyro header (JST SH 6-pin) on the same SPI0 with its own CS on GP9, so an ADXRS453 breakout can be tried without a respin.
+- Decoupling: 100 nF + 2.2 µF [GUESS, check datasheet] at VDD and VDDIO, both 3.3 V.
+- Orientation: chip Z axis parallel to the rotation axis. Position on the board doesn't matter for rate, only heat and vibration.
+
+** Reverse-polarity protection (SFT-09)
+| Option                                                                   | Loss at 1 A | Notes                                                                                      |
+|--------------------------------------------------------------------------+-------------+--------------------------------------------------------------------------------------------|
+| P-FET, e.g. AOS AOD4185 (−40 V, DPAK) [GUESS: check RDS(on), VGS ±20 V] | ~15 mW      | *Recommended.* 100 kΩ gate to GND, 15 V zener (BZT52C15) gate–source so the TVS clamp can't exceed VGS |
+| Ideal-diode controller (TI LM74700 + N-FET)                              | ~5 mW       | Blocks reverse current too, more parts                                                     |
+| Schottky diode                                                           | ~0.4 W      | Wastes power (PWR-01) and blocks regen to the pack                                         |
+
+A P-FET lets braking current flow back into the pack, which is wanted.
+
+** Fuse, switch, inrush (SFT-03, SFT-07)
+- *Pack fuse:* inline blade fuse at the pack terminals, 5 A.
+- *Board fuse:* SMD (1206 or Nano2), 2 A time-lag [GUESS; SFT-07 sizes it from measured peak, so choose after bring-up]. Stall is 2.5 A, hardware trip 1.5 A.
+- *Isolation switch (SFT-03):* panel-mount latching switch on the top face, in series with the battery lead, ≥ 5 A DC.
+- *Inrush:* 220 µF on a mechanical switch sparks. Optional DNP soft-start: switch drives a P-FET gate through an RC.
+
+** Battery
+- 4S protected pack (4 × 18650, 2 per wall, wired in series) with a 4S BMS (off-PCB). Charge off-board through the balance lead.
+- Firmware undervoltage cut-off at 12.8 V (3.2 V/cell) from the GP26 divider (SFT-07); the BMS is the backstop.
+
+** Connectors
+| Function         | Part                             | Pins | Notes                                                       |
+|------------------+----------------------------------+------+-------------------------------------------------------------|
+| Battery in       | Amass XT30PW-M (right-angle PCB) | 2    | 15 A, polarised                                             |
+| Motor phases     | JST XH 3-pin (3 A)               | 3    | [check FIT1034 lead termination; may need re-crimping]      |
+| Motor encoder    | JST GH 4-pin (GH1.25)            | 4    | Mates the FIT1034's AS5600 lead directly [check pinout]     |
+| Motor NTC        | JST PH 2-pin                     | 2    | 10 kΩ NTC on motor case, 10 kΩ divider to GP27              |
+| External gyro    | JST SH 6-pin                     | 6    | 3V3, GND, CS (GP9), SCK, MISO, MOSI                         |
+| Pico SWD         | 3 SMD pads or 1.27 mm header     | 3    | Debug probe access                                          |
+
+All connectors SMD where possible, for top-side-only assembly.
+
+** Indicators
+| Item      | Driven by                       | GPIO |
+|-----------+---------------------------------+------|
+| Power LED | 3.3 V through 1 kΩ              | -    |
+| Armed LED | Firmware                        | GP15 |
+| Fault LED | Latch Q̅ output directly (1 kΩ) | -    |
+
+* Trip thresholds (revised for 1.5 A)
+INA240 output: \(V = 1.25 + 20 \times 0.02 \times I = 1.25 + 0.4\,I\). DC link (INA181, 3.3 V, REF to GND): \(V = 0.4\,I\).
+
+| Signal               | Threshold | Divider from 2.5 V REF                   | Trips at |
+|----------------------+-----------+------------------------------------------+----------|
+| INA240 A and B upper | 1.853 V   | 26.1 kΩ / 48.7 kΩ / 26.1 kΩ string        | +1.51 A  |
+| INA240 A and B lower | 0.647 V   | Same string                              | −1.51 A  |
+| DC link (INA181)     | 0.601 V   | 31.6 kΩ / 10.0 kΩ                        | 1.50 A   |
+
+String current about 25 µA, plus 60 µA for the DC-link divider; well inside the REF5025's budget.
+
+* Pico 2 W pin map
+| GPIO    | Function                                 | Change from 6 Nov            |
+|---------+------------------------------------------+------------------------------|
+| GP0–5   | PWM slices 0–2 → AND gates → DRV8300     | -                            |
+| GP6     | DRIVE_EN, external 4.7 kΩ pull-down      | -                            |
+| GP7     | FAULT (latch Q)                          | -                            |
+| GP8     | FAULT_CLR (latch CLK)                    | -                            |
+| GP9     | External gyro CS                         | New                          |
+| GP10–14 | ADS8353 via PIO                          | -                            |
+| GP15    | Armed LED                                | New                          |
+| GP16–19 | SPI0: ICM-42688-P (+ external gyro)      | Was AS5047P                  |
+| GP20/21 | I2C0: AS5600 motor encoder, 1 MHz        | New                          |
+| GP22    | Gyro INT1                                | New                          |
+| GP26–28 | ADC: Vbus, motor NTC, bus current        | -                            |
+
+All 26 usable GPIOs are assigned.
+
+* Power budget (PWR-01 ≤ 2 W holding) [GUESS, not measured]
+| Load                                                 | Power        |
+|------------------------------------------------------+--------------|
+| Pico 2 W with BLE active                             | 0.3–0.5 W    |
+| Analogue (2 × INA240, ADS8353, REF5025, comparators) | ~0.1 W       |
+| Gyro, encoder, logic, LEDs                           | ~0.05 W      |
+| Buck loss (~85 %)                                    | ~0.1 W       |
+| Motor winding at 8 mN·m                              | 0.17 W       |
+| Total                                                | ~0.7–0.9 W   |
+
+* KiCad schematic plan (hierarchical sheets)
+1. =power_in= --- XT30, board fuse, reverse-polarity P-FET + zener, SMBJ18A, bulk 220 µF 35 V polymer, VBUS test point, Vbus divider.
+2. =rails= --- LMR51420 5 V buck, Schottky to Pico VSYS, ferrite + 10 µF to 5VA, REF5025.
+3. =bridge= --- DRV8300, bootstrap caps, gate resistors (0 Ω pads), 3 × CSD88537ND, per-leg 10 µF + 100 nF, phase shunts, DC-link shunt, motor phase connector.
+4. =sense= --- 2 × INA240A1, INA181A1, ADS8353, RC filters, reference routing.
+5. =trip= --- threshold divider string, TLV1704 + TLV1701, LVC1G74 latch, 2 × LVC08A, fault LED.
+6. =mcu= --- Pico 2 W footprint, pin map above, SWD, LEDs, motor encoder (AS5600, I2C0) and NTC connectors.
+7. =imu= --- ICM-42688-P on SPI0, external gyro header.
+
+Use global labels for VBUS, +5V, +5VA, +3V3, REF2V5, and GND. Run ERC with a power-flag on each rail.
+
+With a solid 4-layer ground plane, drop the separate AGND net and net tie: use one GND and keep analogue and power currents apart by placement instead. That is the usual 4-layer practice and avoids slot/split mistakes.
+
+Footprints and libraries:
+- Pico 2 W: the official Raspberry Pi KiCad footprint, castellated SMD only (no through-hole pads), reflowed by the assembler.
+- Assign an LCSC part number field (=LCSC=) on every symbol so the BOM exports straight to JLC.
+- DRV8300, INA240, ADS8353, LMR51420: TI symbols/footprints via Ultra Librarian or SnapEDA; check pad sizes against the datasheet land pattern.
+- CSD88537ND: SO-8 standard footprint; check the dual-FET pinout (pins 7/8 are a shared node).
+
+* Board outline and mounting (1U face)
+- *Which face:* *recommend the top face.* On the bottom face the turntable hub (Ø36, flange Ø56, from the workshop checklist) passes through the middle, so the board would need a central cut-out of roughly Ø60 mm, which removes a third of the area. The top face also keeps the board next to the SFT-03 switch and gives BLE the best view out if the top panel isn't metal.
+- *Outline:* 94 × 94 mm [GUESS: 100 mm frame minus clearance]. Final size from the frame CAD.
+- *Mounting:* 4 holes on the 20 × 20 T-slot corner posts, at 10 mm from each corner of the 100 mm frame (80 mm pitch), sized M5 clearance (5.3 mm) for the extrusion's centre bore [GUESS: confirm the Mersey Metal profile's bore]. Keep copper and parts 3 mm clear of each hole.
+- *Corner posts:* if the board sits inside the frame instead of on its end face, it needs 20 × 20 mm corner notches. Check the CAD.
+- *Height budget:* the body is 100 mm tall internally ~96 mm. Keep board parts ≤ 10 mm (the 220 µF polymer cap and XT30 are tallest). Put tall parts on the side facing into the body if the board is the top face.
+
+* Stackup (4-layer, 1.6 mm, JLC standard)
+| Layer | Use                                                                 |
+|-------+---------------------------------------------------------------------|
+| L1    | Components, power stage pours (VBUS, SHx), sensitive analogue traces |
+| L2    | Solid GND, unbroken                                                 |
+| L3    | Power pours: VBUS, +5V, +5VA, +3V3 (split by region); slow signals  |
+| L4    | Signals, encoder/ADC SPI, GND fill stitched to L2                   |
+
+- Outer 1 oz, inner 0.5 oz is typical for JLC 4-layer [GUESS: check current options]. Put the high-current loop on L1 over L2.
+- Stitch GND vias every ~5 mm along board edges and around the bridge.
+
+* PCB layout plan (4-layer, 1.6 mm)
+#+begin_example
+ +-----------------------------------------------------------+
+ | XT30  FUSE  RP-FET  TVS  BULK      |  Pico 2 W             |
+ |  (power entry edge)                |  (antenna overhangs   |
+ |------------------------------------|   board edge, no      |
+ | DRV8300  Q1  Q2  Q3  shunts  MOTOR |   copper under it)    |
+ |  (power stage, bottom = solid GND) |                       |
+ |------------------------------------|  SWD  USB at edge     |
+ | INA240 ×2  ADS8353  REF5025        |-----------------------|
+ | (analogue zone, over solid GND)     |  ICM-42688-P (far from|
+ | TLV1704/1701  latch  AND gates     |  bridge and buck)     |
+ | LMR51420 buck (own corner)         |  ENC  NTC  EXT-GYRO LEDs|
+ +-----------------------------------------------------------+
+#+end_example
+
+Rules of thumb for this board:
+- *Trace width:* power path sized for 3.6 A (kept from the Faulhaber case for margin; FIT1034 stall is 2.5 A). IPC-2221, 1 oz outer, 10 °C rise:
+
+\[
+W \approx 1.3\ \text{mm} \;\Rightarrow\; \text{use} \ge 2\ \text{mm or pours}
+\]
+
+- *Hot loop:* bulk/10 µF cap → high FET → low FET → shunt → back, as small as possible, all on top with the ground return directly underneath.
+- *Ground:* L2 is an unbroken plane. Never route a trace on L3 across the region under the bridge's hot loop.
+- *Kelvin sense:* shunt sense pairs routed together straight to the INA240, never through the switching node area.
+- *Antenna:* Pico 2 W antenna end at a board edge with a copper keep-out. Note: an aluminium enclosure around the body will attenuate BLE heavily (see Q5).
+- *Gyro:* furthest point from the bridge and buck (temperature, see CTR-01 calc). Don't route switching nodes under it.
+- *Test points:* VBUS, 5V, 5VA, 3V3, REF, each SHx, each INA240 output, FAULT_N, ENABLE, GND hooks ×2. Use SMD test pads so the assembler doesn't need through-hole work.
+
+Reference layouts to compare: SimpleFOC Drive, TI DRV8300DRGE-EVM, TI TIDA-010023.
+
+* Open questions (blocking or affecting the PCB)
+| #  | Question                                                                 | Blocks                         |
+|----+--------------------------------------------------------------------------+--------------------------------|
+Answered 25 Nov: 1U; board on top or bottom face; all factory-soldered; 4-layer allowed. Pico 2 W and motor already bought by Tama; Tama hand-solders the Pico.
+
+| #  | Question                                                                 | Blocks                         |
+|----+--------------------------------------------------------------------------+--------------------------------|
+| Q1 | Top or bottom face? (top recommended, see Board outline)                 | Outline, central cut-out       |
+| Q3 | Which assembler? (JLCPCB assumed) Then check LCSC stock for each IC      | BOM, possibly ADS8353/INA240 swaps |
+| Q5 | Body panels aluminium? BLE through a closed aluminium box may fail. Option: non-metal top panel or antenna window (flywheel enclosure stays aluminium, SFT-05) | ELE-04 |
+| Q6 | T-slot profile bore and frame CAD for hole positions                     | Mounting holes                 |
+
+* Document updates this implies (for you)
+- ELE-01: ESP32-S3 → Pico 2 W.
+- ELE-03: 2-layer → 4-layer, factory assembled.
+- SFT-04: 600 rpm → 1500 rpm (FIT1034 case), and the risk assessment's stored energy (0.59 J).
+- Requirements register: CTR-06 gyro part once chosen.

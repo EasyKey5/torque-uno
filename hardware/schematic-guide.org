@@ -1,0 +1,122 @@
+#+TITLE: KiCad schematic guide --- part 1: setup, power_in, rails
+#+STARTUP: showall
+
+# Drafted with Claude on 2026-11-26 from pcb-design.org (AI Tier 2: reword
+# anything reused in an assessed report). Pins are given by NAME, not number:
+# check each against the symbol you place. [CHECK] = confirm in the datasheet.
+
+* 1. Project setup (KiCad 8/9)
+- New project =torque-uno-main= in =hardware/kicad/=.
+- *Board Setup → Physical Stackup:* 4 copper layers, 1.6 mm. Do this now so the PCB editor starts right.
+- *Root sheet:* only hierarchical sheet symbols, a title block and notes. Add 7 sheets: =power_in=, =rails=, =bridge=, =sense=, =trip=, =mcu=, =imu=.
+- *Symbol fields:* add =MPN= and =LCSC= to every part (Schematic Setup → Field Name Templates). For the Pico set the *DNP* and *Exclude from BOM/position files* attributes.
+- *Libraries:* KiCad built-ins for passives (0402 for logic decoupling, 0603 elsewhere; 1206 for 35 V 10 µF). Download TI parts from TI's page (Ultra Librarian) and the Pico 2 W footprint from Raspberry Pi's KiCad library. Put them in a project library =torque-uno.kicad_sym= / =torque-uno.pretty=.
+
+* 2. Net names (use these exactly, as global labels or power symbols)
+| Net       | Meaning                                         | Made on   |
+|-----------+-------------------------------------------------+-----------|
+| VBAT_IN   | Battery + at the connector                      | power_in  |
+| VBAT_F    | After the board fuse                            | power_in  |
+| VBUS      | After reverse-polarity FET; 12.0–16.8 V (4S)    | power_in  |
+| GVDD      | 12 V for the DRV8300 gate supply                | rails     |
+| +5V       | Buck output                                     | rails     |
+| VSYS      | Pico VSYS, after Schottky                       | rails     |
+| +5VA      | Filtered 5 V for analogue                       | rails     |
+| +3V3      | Pico 3V3 OUT                                    | mcu       |
+| REF2V5    | REF5025 output                                  | rails     |
+| VBUS_SENSE| Divided bus voltage to GP26                     | power_in  |
+| GND       | Single ground (no AGND split on 4-layer)        | all       |
+
+Put a PWR_FLAG on VBAT_IN, VBUS and GND, and on +3V3 (it comes from the Pico module), so ERC is clean.
+
+* 3. Sheet =power_in=
+Signal path: J1 → F1 → Q1 → VBUS → TVS + bulk.
+
+| Ref     | Part                                      | Value / MPN [status]                         | Footprint             | Connections                                                    |
+|---------+-------------------------------------------+----------------------------------------------+-----------------------+----------------------------------------------------------------|
+| J1      | Battery connector                         | Amass XT30PW-M                               | XT30PW-M (right-angle) | + → VBAT_IN, − → GND                                           |
+| F1      | Board fuse                                | 2 A SMD, slow-blow, 1206 or 2410 [choose after bring-up] | Fuse_1206 / 2410 | VBAT_IN → VBAT_F                                         |
+| Q1      | Reverse-polarity P-FET                    | AOS AOD4185, −40 V [CHECK RDS(on), VGS ±20 V] | TO-252 (DPAK)        | D → VBAT_F, S → VBUS, G → node Q1_G                            |
+| R1      | Gate pull-down                            | 100 kΩ 0603                                  | 0603                  | Q1_G → GND                                                     |
+| D1      | Gate–source clamp zener                   | BZT52C15 (15 V)                              | SOD-123               | Cathode → VBUS (source), anode → Q1_G                          |
+| D2      | Bus TVS                                   | Bourns SMBJ18A                               | SMB                   | Cathode → VBUS, anode → GND                                    |
+| C1      | Bulk                                      | 220 µF 35 V polymer [GUESS: Panasonic SVPF series, ≤ 8 mm tall] | per part | VBUS → GND                                             |
+| C2, C3  | Bus ceramics                              | 10 µF 35 V X7R                               | 1206                  | VBUS → GND                                                     |
+| R2      | Vbus divider top                          | 100 kΩ 1 % (changed from 40 kΩ, see note)    | 0603                  | VBUS → VBUS_SENSE                                              |
+| R3      | Vbus divider bottom                       | 10 kΩ 1 %                                    | 0603                  | VBUS_SENSE → GND                                               |
+| C4      | ADC filter                                | 100 nF                                       | 0603                  | VBUS_SENSE → GND                                               |
+| TP1     | Test pad                                  | -                                            | SMD pad               | VBUS                                                           |
+
+How Q1 works: with the pack the right way round, the body diode conducts first, VBUS rises, and R1 pulls the gate to GND, so \(V_{GS} \approx -V_{\text{bus}}\) and the FET turns fully on. Reversed, the gate sits at the source and the FET stays off. D1 limits \(|V_{GS}|\) to 15 V; at a full 16.8 V pack it conducts about 18 µA through R1, which is fine, and the FET stays fully on.
+
+*Divider change:* with the 4S pack and SMBJ18A (clamp up to 29.2 V), the old 40 k/10 k divider would put 5.8 V on GP26, above the RP2350's 3.3 V ADC limit. With 100 k/10 k:
+
+\[
+V_{\text{GP26}} = V_{\text{bus}} \frac{10}{110}: \qquad 16.8\ \text{V} \to 1.53\ \text{V}, \qquad 29.2\ \text{V} \to 2.65\ \text{V}
+\]
+
+Resolution is about 9 mV per ADC count at the bus. Firmware: \(V_{\text{bus}} = 11 \times V_{\text{GP26}}\).
+
+The DC-link shunt and INA181 are on =sense=; the isolation switch (SFT-03) is off-board in the battery lead.
+
+* 4. Sheet =rails=
+** 5 V buck (U1, TI LMR51420XDDCR)
+| Ref | Part                       | Value / MPN [status]                         | Footprint     | Connections                    |
+|-----+----------------------------+----------------------------------------------+---------------+--------------------------------|
+| U1  | Buck                       | LMR51420XDDCR                                | SOT-23-6      | VIN → VBUS, GND → GND, SW → node SW, CB → C7, FB → node FB, EN → VBUS [CHECK EN may be tied to VIN directly; else 100 kΩ pull-up] |
+| C5  | Input ceramic              | 10 µF 35 V X7R                               | 1206          | VIN → GND, right at the pins   |
+| C6  | Input HF                   | 100 nF 50 V                                  | 0402          | VIN → GND, closest to the pins |
+| C7  | Bootstrap                  | 100 nF                                       | 0402          | CB → SW                        |
+| L1  | Inductor                   | 10 µH shielded, ≥ 1.5 A Isat [GUESS: e.g. 4 × 4 mm class] | per part | SW → +5V                  |
+| C8, C9 | Output                  | 22 µF 16 V X7R                               | 1206          | +5V → GND                      |
+| R4  | FB top                     | 100 kΩ 1 %                                   | 0603          | +5V → FB                       |
+| R5  | FB bottom                  | 13.7 kΩ 1 %                                  | 0603          | FB → GND                       |
+
+\[
+V_{\text{out}} = 0.6\left(1 + \frac{100}{13.7}\right) \approx 4.98\ \text{V}
+\]
+
+** Gate-driver supply (U3, 12 V LDO) --- new for 4S
+| Ref | Part      | Value / MPN [status]                              | Footprint | Connections                         |
+|-----+-----------+---------------------------------------------------+-----------+-------------------------------------|
+| U3  | 12 V LDO  | 78L12, ≥ 30 V input, 100 mA [GUESS: e.g. onsemi MC78L12ACH; check LCSC] | SOT-89 | IN → VBUS, GND → GND, OUT → GVDD |
+| C15 | Input     | 1 µF 35 V X7R                                     | 0805      | VBUS → GND                          |
+| C16 | Output    | 1 µF 25 V X7R (+ the DRV8300's own 1 µF and 100 nF at its GVDD pin on =bridge=) | 0805 | GVDD → GND   |
+
+GVDD sits at 12 V, falling to about 10.3 V on an empty pack (LDO dropout).
+
+** Pico supply
+| Ref | Part              | Value                   | Footprint | Connections                                 |
+|-----+-------------------+-------------------------+-----------+---------------------------------------------|
+| D3  | Schottky          | B5819W (1 A, 40 V)      | SOD-123   | Anode → +5V, cathode → VSYS                 |
+
+VSYS goes to Pico pin 39 on =mcu=. The diode lets USB and the board both be connected (Pico 2 W datasheet).
+
+** Analogue 5 V
+| Ref    | Part         | Value                                   | Footprint | Connections        |
+|--------+--------------+-----------------------------------------+-----------+--------------------|
+| FB1    | Ferrite bead | 220 Ω @ 100 MHz, ≥ 1 A [GUESS: Murata BLM18PG221] | 0603 | +5V → +5VA   |
+| C10    | Bulk         | 10 µF 16 V X7R                          | 0805      | +5VA → GND         |
+| C11    | HF           | 100 nF                                  | 0402      | +5VA → GND         |
+
+** 2.5 V reference (U2, REF5025AIDGKT)
+| Pin    | Connection                                        |
+|--------+---------------------------------------------------|
+| VIN    | +5VA, with C12 = 1 µF to GND                      |
+| GND    | GND                                               |
+| VOUT   | REF2V5, with C13 = 1 µF to GND                    |
+| TRIM/NR| C14 = 1 µF to GND                                 |
+| TEMP   | No connect (place a no-connect flag)              |
+| DNC    | No connect                                        |
+
+The ADS8353's 10 µF REFIO caps go on =sense=, beside that chip. Route REF2V5 as separate star traces to each load (see pcb-design.org).
+
+** Power LED
+- D4 green LED 0603 + R6 1 kΩ: +3V3 → R6 → D4 → GND.
+
+* 5. Checks before moving on
+- ERC clean on both sheets (power flags placed).
+- Every part has MPN and LCSC fields filled, or a note saying it's unconfirmed.
+- Height: C1 and L1 under 10 mm.
+
+Next: =bridge= (DRV8300, MOSFETs, shunts, motor connector).

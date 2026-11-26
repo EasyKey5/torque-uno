@@ -1,0 +1,182 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "1bd109b3-de95-4293-8799-6e37c6aa05ed")
+	(paper "A4")
+	(lib_symbols)
+	(sheet
+		(at 128.27 27.94)
+		(size 34.29 26.67)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "0371ab17-91bb-4e99-a674-06b27a5a1652")
+		(property "Sheetname" "Inverter"
+			(at 128.27 27.2284 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "inverter.kicad_sch"
+			(at 128.27 55.1946 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "torque-uno"
+				(path "/1bd109b3-de95-4293-8799-6e37c6aa05ed"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 170.18 27.94)
+		(size 35.56 26.67)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "1d4ffe93-effc-4c74-a844-c1d28503535c")
+		(property "Sheetname" "IMU"
+			(at 170.18 27.2284 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "imu.kicad_sch"
+			(at 170.18 55.1946 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "torque-uno"
+				(path "/1bd109b3-de95-4293-8799-6e37c6aa05ed"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 81.28 27.94)
+		(size 34.29 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "2e68e18c-d6fa-411c-b64f-78aae8f1a0f9")
+		(property "Sheetname" "Power"
+			(at 81.28 27.2284 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 81.28 53.9246 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "torque-uno"
+				(path "/1bd109b3-de95-4293-8799-6e37c6aa05ed"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 36.83 27.94)
+		(size 35.56 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "c56d05b0-6625-4077-94a5-6ad466b4642f")
+		(property "Sheetname" "MCU"
+			(at 36.83 27.2284 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu.kicad_sch"
+			(at 36.83 53.9246 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "torque-uno"
+				(path "/1bd109b3-de95-4293-8799-6e37c6aa05ed"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
