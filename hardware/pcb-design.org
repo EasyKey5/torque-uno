@@ -8,6 +8,10 @@
 # schematic and layout. [GUESS] marks values not checked against a datasheet
 # or distributor today. Stock was NOT rechecked for anything new here.
 # Updated 25 Nov: motor is the FIT1034 (bought), factory assembly, 4-layer, 1U.
+# Updated 1 Dec: HAND assembly in the lab (paste, manual P&P, reflow oven),
+# all parts from RS/Farnell UK stock (no JLC/LCSC). Sensors changed: see bom.org
+# (LSM6DSV16X, Pico ADC instead of ADS8353/REF5025, 3 x INA240A1, 33 mOhm shunts).
+# Sections below that mention JLC, LCSC or the ICM-42688-P are superseded.
 
 * Design basis
 | Item             | Value                                                                                  | Source / status                                     |
@@ -17,7 +21,7 @@
 | MCU              | Raspberry Pi Pico 2 W module, bought by Tama, hand-soldered after assembly          | Decision 6 Nov. *ELE-01 still says ESP32-S3*        |
 | Supply           | 4S protected 18650 pack, 12.0–16.8 V (2 cells on each of 2 opposite walls, for PHY-04 balance) | Tama 26 Nov. *PWR-04 and RA need updating* |
 | Board            | 4-layer, 1U, on the top or bottom face, all-in-one                                      | Tama 25 Nov (ELE-03 needs updating from 2-layer)    |
-| Assembly         | Factory-soldered (JLCPCB PCBA assumed), top side only, except the Pico 2 W which Tama hand-solders | Tama 25 Nov                          |
+| Assembly         | Hand-assembled in the lab (paste, manual P&P, reflow oven); parts from RS/Farnell | Tama 1 Dec (was JLCPCB, 25 Nov) |
 | Comms            | BLE from the Pico 2 W (CYW43439)                                                       | ELE-04                                              |
 | Attitude sensing | On-board MEMS gyro, ≥ ±250 °/s, bias calibrated at rest                                | CTR-06                                              |
 
@@ -134,7 +138,7 @@ A P-FET lets braking current flow back into the pack, which is wanted.
 
 ** Battery
 - 4S protected pack (4 × 18650, 2 per wall, wired in series) with a 4S BMS (off-PCB). Charge off-board through the balance lead.
-- Firmware undervoltage cut-off at 12.8 V (3.2 V/cell) from the GP26 divider (SFT-07); the BMS is the backstop.
+- *PWR-05 (design requirement, 1 Dec):* low-battery cutoff at 3.2 V/cell (12.8 V). Firmware disables the drive from the Vbus divider reading; the BMS is the backstop. Keeps GVDD above the IRS2008 10 V minimum.
 
 ** Connectors
 | Function         | Part                             | Pins | Notes                                                       |
@@ -208,7 +212,7 @@ With a solid 4-layer ground plane, drop the separate AGND net and net tie: use o
 
 Footprints and libraries:
 - Pico 2 W: the official Raspberry Pi KiCad footprint, castellated SMD only (no through-hole pads), reflowed by the assembler.
-- Assign an LCSC part number field (=LCSC=) on every symbol so the BOM exports straight to JLC.
+- Fill =MPN= and an =RS/Farnell= order-code field on every symbol (no LCSC; hand assembly).
 - DRV8300, INA240, ADS8353, LMR51420: TI symbols/footprints via Ultra Librarian or SnapEDA; check pad sizes against the datasheet land pattern.
 - CSD88537ND: SO-8 standard footprint; check the dual-FET pinout (pins 7/8 are a shared node).
 

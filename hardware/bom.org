@@ -1,0 +1,82 @@
+#+TITLE: torque-uno main board --- BOM (living)
+#+STARTUP: showall
+
+# Started 1 Dec 2026. Rules: UK stock at RS or Farnell, ships now (read the
+# dispatch line, not "available to order"). Hand assembly in the lab (paste,
+# manual pick-and-place, reflow oven): passives 0603 or larger.
+# Stock: VERIFIED = dispatch line read; TAMA = Tama checked; UNVERIFIED = not checked.
+# Status: DECIDED = Tama chose; PROPOSED = suggested, not yet confirmed.
+
+* Sensors and current sense
+| Ref        | Qty | Part / value                         | Package     | Supplier, code       | Unit £ | Stock                                  | Status   |
+|------------+-----+--------------------------------------+-------------+----------------------+--------+----------------------------------------+----------|
+| U_IMU      |   1 | ST LSM6DSV16XTR 6-axis IMU           | LGA-14 2.5×3 | RS 261-5023         |   3.95 | TAMA: ready to ship                    | DECIDED  |
+| (motor)    |   - | AS5600 encoder, built into FIT1034   | -           | bought               |      - | -                                      | DECIDED  |
+| U_ISA,B,C  |   3 | TI INA240A1PWR, phase current amp (A, B, C; Tama 1 Dec: measure all three)    | TSSOP-8     | RS 226-4772 (pack 5) |   2.85 | TAMA: in stock, in basket              | DECIDED  |
+| U_ISDC     |   1 | TI INA240A1PWR, DC-link amp          | TSSOP-8     | RS 226-4772 (same pack) | -   | as above                               | DECIDED  |
+| R_SA,SB,SC,DC | 4 | 33 mΩ 1% 3 W, TE TLRP3A30DR033FTE    | 2512        | RS 231-3962 (tape 10) |  0.33 | VERIFIED-ish: "140 ready to ship" but also "temporarily out of stock" | DECIDED |
+| R_FA,FB,FC |   3 | 100 Ω 1% ADC filter                  | 0805        | RS Pro, TBD          |      - | UNVERIFIED                             | DECIDED  |
+| C_FA,FB,FC |   3 | 10 nF C0G ADC filter                 | 0805        | TBD                  |      - | UNVERIFIED                             | DECIDED  |
+
+| U_VADC     |   1 | Microchip MCP3221A5T-I/OT 12-bit I2C ADC for Vbus (addr 0x4D), on +3V3, I2C1 GP10/11 | SOT-23-5 | RS 772-8758 (5) | 1.20 | VERIFIED 1 Dec: "15 ready to ship" (+1,325 from 8 Dec) | DECIDED  |
+| R_I2C1     |   2 | 4.7 kΩ I2C1 pull-ups                 | 0603        | TBD                  |      - | UNVERIFIED                             | DECIDED  |
+
+ADC pins: GP26 = phase A, GP27 = phase B, GP28 = phase C. Vbus divider (100k/10k + 100 nF) moves to the MCP3221 input.
+
+Dropped 1 Dec: ADS8353 + REF5025 (Pico ADC used instead), ICM-42688-P and ISM330DHCX (stock), external gyro header, motor NTC, INA181 (not at RS), AD8418.
+
+* Bridge
+| Ref        | Qty | Part / value                                  | Package | Supplier, code          | Unit £ | Stock                                          | Status   |
+|------------+-----+-----------------------------------------------+---------+-------------------------+--------+------------------------------------------------+----------|
+| Q_A,B,C    |   3 | Diodes DMTH6016LSD-13 dual N-FET, 60 V, 28 mΩ max, Qg 8.4 nC | SOIC-8 | RS 146-4775 (pack 10) | 0.80 | VERIFIED 1 Dec: "20 ready to ship" (+1,380 from 8 Dec) | DECIDED  |
+| (backup)   |   - | Diodes DMN6040SSD-13, 60 V, 55 mΩ             | SOIC-8  | RS 823-4018 (pack 20)   |   0.37 | VERIFIED 1 Dec: "160 ready to ship"            | ALT      |
+
+| U_GA,GB,GC |   3 | Infineon IRS2008STRPBF half-bridge driver, 200 V, VCC 10–20 V, IN + /SD, internal dead time | SOIC-8 | RS 258-4003 (pack 5) | 0.74 | VERIFIED 1 Dec: "1,665 ready to ship" | DECIDED  |
+| D_BSx, C_BSx | 3+3 | Bootstrap diode + cap per phase (values TBD) [CHECK if driver needs external diode] | SOD-123 / 0805 | TBD | - | UNVERIFIED | DECIDED  |
+| (rejected) |   - | 6EDL04N06PT 3-phase driver, RS 226-6047, 970 ready to ship | DSO-28 | - | 1.83 | VCC min ~13 V > GVDD 10.3–12 V [CHECK] | REJECTED |
+
+Replaces DRV8300 (not at RS). Trip latch drives all three /SD pins, so the SN74LVC08A AND gates go.
+
+Replaces CSD88537ND (not at RS). Both alternatives use the standard dual SO-8 pinout (S1 G1 S2 G2 D2 D2 D1 D1) [CHECK datasheet].
+
+* Trip circuit (trip at ±1.5 A; INA240s and comparator thresholds ratiometric to 3.3 V)
+| Ref        | Qty | Part / value                                        | Package    | Supplier, code         | Unit £ | Stock                                              | Status   |
+|------------+-----+-----------------------------------------------------+------------+------------------------+--------+----------------------------------------------------+----------|
+| U_CMP1,2   |   2 | ST LM339DT quad comparator, open collector, on +5V   | SOIC-14    | RS 714-0815 (pack 20)  |   0.13 | VERIFIED 1 Dec: "40 ready to ship"                 | DECIDED  |
+| U_LATCH    |   1 | Nexperia 74LVC1G74DC D flip-flop, on +3V3            | VSSOP-8    | RS 510-550 (pack 10)   |   0.34 | VERIFIED 1 Dec: "220 ready to ship"                | DECIDED  |
+| R_W1,R_W3  |   2 | 10.0 kΩ 1% (window string top/bottom)                | 0603       | TBD                    |      - | UNVERIFIED                                         | DECIDED  |
+| R_W2       |   1 | 30.1 kΩ 1% (window string middle)                    | 0603       | TBD                    |      - | UNVERIFIED                                         | DECIDED  |
+| R_D1, R_D2 |   2 | 23.2 kΩ / 10.0 kΩ 1% (DC-link threshold)             | 0603       | TBD                    |      - | UNVERIFIED                                         | DECIDED  |
+| R_FLT      |   1 | 10 kΩ FAULT_N pull-up to 3.3 V                       | 0603       | TBD                    |      - | UNVERIFIED                                         | DECIDED  |
+| C_FLT      |   1 | 100 nF on FAULT_N (power-up clear)                   | 0603       | TBD                    |      - | UNVERIFIED                                         | DECIDED  |
+| R_EN       |   1 | 100 kΩ pull-down on latch Q / DRIVE_EN               | 0603       | TBD                    |      - | UNVERIFIED                                         | DECIDED  |
+
+Thresholds: window taps 2.641 V / 0.659 V → ±1.50 A on phases A, B, C; DC link 0.994 V → 1.51 A. Seven channels used (three phase windows + DC link), one spare (tie inputs off). One window string feeds all three phase comparator pairs.
+Logic: comparator outputs wired-OR on FAULT_N → latch CLR_N; D = 3.3 V; Pico ARM pin → CLK (rising edge re-arms); Q = DRIVE_EN → all three IRS2008 /SD. Pico can force a trip by pulling FAULT_N low (open-drain GPIO). Replaces TLV1704/TLV1701, SN74LVC1G74, 2 × SN74LVC08A.
+
+* Power sheet (from schematic, parts not yet sourced at RS/Farnell)
+| Ref        | Qty | Part / value                          | Package   | Supplier, code | Stock      | Status   |
+|------------+-----+---------------------------------------+-----------+----------------+------------+----------|
+| J1         |   1 | Amass XT30PW-M                        | THT R/A   | TBD            | UNVERIFIED | PROPOSED |
+| F1         |   1 | 2 A slow-blow                         | 1206      | TBD            | UNVERIFIED | PROPOSED |
+| Q1         |   1 | AOS AOD4185 P-FET −40 V               | DPAK      | TBD            | UNVERIFIED | PROPOSED |
+| D1         |   1 | BZT52C15                              | SOD-123   | TBD            | UNVERIFIED | PROPOSED |
+| D2         |   1 | SMBJ18A TVS                           | SMB       | TBD            | UNVERIFIED | PROPOSED |
+| C1         |   1 | 220 µF 35 V polymer, ≤ 8 mm tall      | TBD       | TBD            | UNVERIFIED | PROPOSED |
+| C2,C3,C5   |   3 | 10 µF 35 V X7R                        | 1206      | TBD            | UNVERIFIED | PROPOSED |
+| C8,C9      |   2 | 22 µF 16 V X7R                        | 1206      | TBD            | UNVERIFIED | PROPOSED |
+| C6,C7,C11  |   3 | 100 nF (to change 0402 → 0603)        | 0603      | TBD            | UNVERIFIED | PROPOSED |
+| C4         |   1 | 100 nF                                | 0603      | TBD            | UNVERIFIED | PROPOSED |
+| C10,C15,C16|   3 | 10 µF 16 V / 1 µF 35 V / 1 µF 25 V    | 0805      | TBD            | UNVERIFIED | PROPOSED |
+| U1         |   1 | TI LMR51420XDDCR 5 V buck             | SOT-23-6  | TBD (not at RS) | UNVERIFIED | PROPOSED |
+| L1         |   1 | 10 µH shielded, Isat ≥ 1.5 A          | TBD       | TBD            | UNVERIFIED | PROPOSED |
+| R1–R5      |   5 | 100k, 100k 1%, 10k 1%, 100k 1%, 13.7k 1% | 0603   | TBD            | UNVERIFIED | PROPOSED |
+| U3         |   1 | 78L12 LDO (GVDD)                      | SOT-89    | TBD            | UNVERIFIED | PROPOSED |
+| D3         |   1 | B5819W Schottky                       | SOD-123   | TBD            | UNVERIFIED | PROPOSED |
+| FB1        |   1 | 220 Ω @ 100 MHz ferrite bead          | 0603      | TBD            | UNVERIFIED | PROPOSED |
+| D4, R6     |   2 | Green LED + 1 kΩ                      | 0603      | TBD            | UNVERIFIED | PROPOSED |
+
+Removed from power sheet once edited: U2 REF5025, C12–C14.
+
+* Not yet chosen
+Gate resistors, trip circuit (comparators, latch, gates, thresholds for 3.3 V / 33 mΩ), MCU sheet (Pico 2 W: bought), connectors.
