@@ -1,0 +1,148 @@
+#+TITLE: Reaction wheel market & regulation — research notes
+#+DATE: 2026-11-25
+#+STARTUP: overview
+
+Research notes only (AI Tier 2): tables, facts and links for Tama to cite/write from. Not report prose.
+Prices as printed on vendor pages, not checked for currency/VAT. "n/s" = not stated.
+
+* 1. Commercial CubeSat / smallsat reaction wheels
+** 1.1 Small (≤ ~50 mNms, 1U–3U class) — closest to torque-uno
+| Maker              | Model        | H [mNms] | τ_max [mNm] | ω_max [rpm] | Mass [g] | Size [mm]    | Supply     | Power (steady / peak)         | Interface         | Heritage                         | Price           | Src |
+|--------------------+--------------+----------+-------------+-------------+----------+--------------+------------+-------------------------------+-------------------+----------------------------------+-----------------+-----|
+| CubeSpace (ZA)     | CW0017       |     1.77 |        0.23 |        8000 |       60 | 28×26×28     | 8 V nom    | 150 mW @2000 rpm / 580 mW     | CAN/UART/RS-485   | >2000 ADCS parts, ~180 sats      | $5,170          | [1] |
+| CubeSpace          | CW0057       |      5.7 |           2 |       10000 |      115 | 35×24×35     | 12 V nom   | 336 mW / 16.5 W               | CAN/UART/RS-485   | as above                         | n/s (pyramid $30,080) | [2] |
+| CubeSpace          | CW0162       |     16.2 |           7 |       10000 |      144 | 46×46×24.2   | 11 V nom   | 770 mW / 7.2 W                | CAN/UART/RS-485   | as above                         | POA (pyramid $37,200) | [3] |
+| CubeSpace          | CW0500       |       50 |          10 |       10000 |      400 | 67×25×46     | 12 V nom   | TBD / 13 W                    | CAN/UART/RS-485   | as above                         | $11,450         | [4] |
+| Rocket Lab (Sinclair) | RW-0.003  |  3 (5 pk) |           1 |         n/s |      <50 | 33.5×33.5×17 | 5–8.8 V    | n/s                           | I2C               | 21 units on orbit                | n/s             | [5] |
+| Rocket Lab         | RW-0.01      | 10 (18 pk) |          1 |         n/s |      122 | 50×50×30     | 3.4–6 V    | 0.11–0.25 W / 1.05 W          | UART              | 19 units, since 2014             | n/s             | [6] |
+| Rocket Lab         | RW-0.03      | 30 (40 pk) |          2 |         n/s |      183 | 50×50×40     | 3.5–6 V    | 0.1–0.3 W / 1.8 W             | UART              | 87 units, since 2008             | n/s             | [7] |
+| Blue Canyon (US)   | RWp015       |       15 |           4 |         n/s |      130 | 42×42×19     | 10–14 V    | <1 W / 5.5 W                  | RS-422            | ~1000 BCT wheels launched        | n/s             | [8] |
+| Blue Canyon        | RWp050       |       50 |           7 |         n/s |      240 | 58×58×25     | 10–14 V    | <1 W / 9 W                    | RS-422            | as above                         | n/s             | [8] |
+| Kongsberg NanoAvionics (LT) | RW0 |       20 |         3.2 |        6500 |      137 | 43.5×43.5×24 | n/s        | 150 mW @1000 rpm / n/s        | SPI/UART          | TRL 9                            | €4,100 (MOQ 4)  | [9][10] |
+| NanoAvionics       | 4RW0 (set of 4) | 37 (x,y) | 5.9     |         n/s |      665 | 92.5×92.5×51.2 | n/s      | 600 mW @1000 rpm              | SPI/UART          | n/s                              | €18,400 / set   | [9] |
+| GomSpace (DK)      | GSW-600      |       19 |   1.5 (cont) |      ±6000 |      180 | 44×44×27     | 5 V        | ~0.3 W / ~2.5 W (derived from mA) | SPI/I2C       | qual. for 3 yr                   | n/s             | [11] |
+| AAC Clyde (UK/SE)  | RW400-15/30/50 | 15/30/50 |        8 |        5000 | 197/210/375 | 50×50×27  | 4.5–5.25 V | ~1 W / 1.9 W typ              | I2C + RS-422      | >36 krad, flight qual.           | n/s             | [12] |
+| Astrofein (DE)     | RW1 Type A   |     0.58 | 0.023 (nom) |  8000 (16380 max) |  ≤24 | 21×21×12     | n/s        | n/s                           | n/s               | 1 yr life                        | n/s             | [13] |
+| Astrofein          | RW25         |       30 |     2 (nom) |  5000 (5500) |    ≤200 | 50×50×25     | n/s        | n/s                           | n/s               | 2(5) yr life                     | n/s             | [13] |
+
+** 1.2 Larger (≥ 100 mNms, 6U–ESPA class) — context only
+| Maker         | Model    | H [mNms] | τ_max [mNm] | Mass [g] | Supply   | Price          | Src |
+|---------------+----------+----------+-------------+----------+----------+----------------+-----|
+| Space Inventor (DK) | WHL-100 | 100 |          20 |      360 | 9–33.6 V | €25,000 list   | [14] |
+| Space Inventor | WHL-1000 |    1000 |          50 |     1200 | 28 V     | €55,000 MSRP   | [15] |
+| CubeSpace     | CW10k    |     1000 |          37 |     2100 | 24 V     | POA            | [16] |
+| Blue Canyon   | RWp100 / RWp500 / RW1 | 100 / 500 / 1000 | 7 / 25 / 60 | 330 / 860 / 1100 | 10–34 V | n/s | [8] |
+| Astrofein     | RW35 … RW6000 | 100 … 100,000 | 5 … 200 | 500 … 12,500 | n/s | n/s | [13] |
+
+** 1.3 Observations (for Tama to interpret)
+- Public unit prices for small wheels: ~€4k–$11k each; full 3/4-wheel sets ~€18k–$37k.
+- All are flight units: radiation tolerance, vacuum-rated bearings/lubricant, heritage claims, sold mainly to satellite integrators.
+- Supply rails cluster at 5 V (Rocket Lab, GomSpace, AAC) or 8–14 V (CubeSpace, BCT); digital interface almost always included (I2C/UART/SPI/CAN/RS-422/485).
+- Speeds 5000–10000 rpm vs torque-uno ~1500 rpm cap → torque-uno H is far lower for similar J. Fill in once J_flywheel fixed:
+  | torque-uno | H = J·ω_max = ? | τ_max = ? | 1500 | ? | 1U face | ? | ? | ? | none | target cost ? |
+- Market roundup listing ~20 further vendors (Bradford, COMAT, arcsec, NewSpace, Honeywell, Collins/Teldix, ASPINA …): [17].
+
+* 2. Educational / lab ADCS kits & testbeds
+| Product / build                           | Who                      | Type          | DOF / bearing                         | Actuators / sensors                                    | Controller / SW                     | Price / cost               | Src |
+|-------------------------------------------+--------------------------+---------------+---------------------------------------+--------------------------------------------------------+-------------------------------------+----------------------------+-----|
+| EyasSat Classroom Satellite               | EyasSat (USAFA heritage) | Commercial    | n/s on page                           | 6 bus subsystems incl. ADCS                            | n/s                                 | $12,350                    | [18] |
+| Tensor Tech ADCS Testbed                  | Tensor Tech              | Commercial    | 3-axis air bearing ±45°, Helmholtz cage, AM0 sun sim | tests *your* ADCS (no wheels supplied)         | —                                   | POA, 4-month lead          | [19] |
+| OrbiCraft 3D                              | (via Glavkosmos)         | Commercial    | 1-axis on thread suspension; 3-axis upgrade | flywheel; sun, mag, rate sensors                  | Arduino Mega payload, CAN bus       | not public                 | [20] |
+| ECP Model 750 CMG                         | Educational Control Products | Commercial | 4-axis gimbal                          | spinning rotor + gimbal servos, 4 encoders              | ECP SW / MATLAB via Humusoft        | quote only                 | [21] |
+| Quanser rotary pendulum / controls board  | Quanser                  | Commercial    | 1-DOF (not attitude)                  | DC servo, encoders                                     | QUARC / Simulink, LabVIEW           | quote only                 | [22][23] |
+| Twiggs CanSat Kit                         | Twiggs Space Lab         | Commercial    | none (sensing only)                   | IMU, mag, sun sensor; no actuators                     | Seeeduino XIAO                      | "affordable", n/s          | [24] |
+| BYOE small-sat apparatus                  | CU Boulder               | Univ. build   | 1-axis, motor-driven base + bearing    | Maxon EC reaction wheel, MEMS gyro, Hall speed          | Arduino Due + Simulink; myRIO base  | ~$700 sat + ~$1400 base (HW only) | [25] |
+| LASR Attitude Test-bed                    | Texas A&M                | Univ. build   | 3-DOF universal joint (no air)         | 3 DC reaction wheels, MEMS IMU, VICON truth             | Raspberry Pi + MATLAB over WiFi     | "inexpensive", n/s          | [26] |
+| Float-Sat                                 | Uni Würzburg             | Univ. build   | 1-DOF spherical air bearing            | 1 reaction wheel, moving masses                         | STM32F4 + RODOS                     | n/s                        | [27] |
+| HSFL ADCS Test Facility                   | Univ. Hawaii             | Univ. facility | 3-axis hemispherical air bearing + Helmholtz | magnetic actuators                              | n/s                                 | n/s                        | [28] |
+| ERAU 1U RW testbed                        | Embry-Riddle             | Student project | 3-axis gimbal                        | 3 reaction wheels                                       | web code upload (planned)           | n/s                        | [29] |
+| TU Delft ADCS testbed (MSc)               | TU Delft                 | Univ. build   | SIL only (HIL future)                  | sim                                                    | Simulink→C on RPi 5                 | "low-cost"                  | [30] |
+
+** 2.1 Gap evidence (quotable sources)
+- TU Delft: "flight-representative test facilities are rarely affordable" [30].
+- Texas A&M: spherical air bearings involve "substantial cost and complexity" [26].
+- CU Boulder gives the only hard cost figure for a teaching rig: ~$2.1k HW per station [25].
+- Commercial options are either (a) full classroom sats (EyasSat, $12k+), (b) facility-grade testbeds without actuators (Tensor Tech, POA), or (c) generic control trainers not shaped like a CubeSat (Quanser, ECP, quote-only).
+- Flight wheels (§1) cost €4k–11k each and are not designed for exposed, repeated lab use.
+
+** 2.2 Positioning points (raw, for Tama to judge)
+- Segment: low-cost teaching/lab hardware, between DIY university builds and commercial flight wheels/kits.
+- Differentiators to check against table: real 1U form factor; custom PCB with integrated BLDC driver + MCU (Pico 2 W, WiFi); bearing turntable instead of compressed-air bearing; MATLAB/Simulink model → hardware path; COTS gimbal-type BLDC with built-in encoder.
+- Not competing on: momentum, radiation, vacuum, flight heritage.
+
+* 3. Standards, testing & regulation
+** 3.1 What a *flight* reaction wheel must satisfy
+| Doc                                  | Owner          | Relevance to a wheel                                                                                                   | Src |
+|--------------------------------------+----------------+------------------------------------------------------------------------------------------------------------------------+-----|
+| CubeSat Design Spec (CDS) Rev 14.1, 2022 | Cal Poly    | 1U = 10 cm cube ≤2 kg, CoG ±2 cm (§2.2.10–11); outgassing TML ≤1.0 %, CVCM ≤0.1 % (§2.1.7); all parts stay attached (§2.1.1); power off until deployment, deployment switch + RBF pin (§2.3.1–2.3.5); magnets ≤0.5 G (§2.1.8); random vibe & TVAC bakeout to launch-provider levels, GEVS/SMC-S-016 as guides (§3); launch provider supersedes CDS (§1.3) | [31] |
+| ISO 19683:2026 (Ed. 2)               | ISO TC20/SC14  | Design qualification & acceptance test methods for small spacecraft *and units* (incl. CubeSats). Paywalled.            | [32] |
+| ISO 20991                            | ISO            | Common requirements for small spacecraft (referenced by ISO 19683)                                                      | [32] |
+| GSFC-STD-7000B (GEVS), 2021          | NASA GSFC      | Qual random vibe = limit +3 dB, 2 min/axis (proto) or 1 min (protoflight); acceptance = limit, 1 min/axis; TVAC qual ±10 °C beyond predicted, accept ±5 °C; EMC via MIL-STD-461. Revalidation date Apr 2026 passed — check for 7000C | [33] |
+| ECSS-E-ST-60-30C (2013)              | ESA/ECSS       | AOCS requirements baseline (actuator sizing, pointing performance, safe mode)                                            | [34] |
+| ECSS-E-ST-10-03C                     | ESA/ECSS       | Space engineering testing (qual/acceptance levels). *Not fetched — verify*                                              | [35] |
+| SMC-S-016                            | US Space Force | Test requirements for launch, upper-stage & space vehicles (cited by CDS)                                                | [31] |
+| Launch provider / dispenser ICD      | e.g. SpaceX Rideshare, ISILaunch, Nanoracks, Exolaunch | Actual binding vibe/shock/TVAC levels and safety rules (CDS §1.3, §3)                     | [31] |
+| AFSPCMAN 91-710 Vol 3                | USAF           | Range safety: hazardous materials, stored energy (CDS §2.1.2)                                                           | [31] |
+
+Note: no source found with an explicit CDS rule on rotating mass/stored kinetic energy; it falls under launch-provider safety review.
+
+** 3.2 Export control
+| Regime                  | Entry                                           | Notes                                                                                                                       | Src |
+|-------------------------+-------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------+-----|
+| US ITAR (USML Cat XV)   | XV(e)(13) CMGs; XV(e)(10) ADCS meeting high geolocation accuracy | Reaction wheels not named; parts "specially designed" for spacecraft not in XV(e) → EAR                  | [36] |
+| US EAR                  | ECCN 9A515.x (since 2014 rule)                  | Catch-all for parts "specially designed" for 9A515/XV spacecraft; formal classification via EAR §748.3. Wheels not named in text | [37] |
+| UK Strategic Export Control List (Dec 2025) | ML11.c (military spacecraft & components); dual-use Annex I Cat 9 | "reaction/momentum wheel" not found in Military List; Cat 9 text not checked (extract truncated) — verify on ECJU checker | [38] |
+- Practical: commercial vendors usually publish ECCN/export status per product on request; US wheels (BCT, Rocket Lab US) may need US re-export authorisation.
+- Torque-uno: not "specially designed" for a spacecraft, COTS parts → almost certainly uncontrolled; confirm with UK Export Control Joint Unit (ECJU) goods checker if ever sold abroad. *(inference, not sourced)*
+
+** 3.3 Ground / lab kit (applies to torque-uno as a product) — *general knowledge, not fetched; verify*
+| Reg (UK / EU)                                    | Applies?                                                                  |
+|--------------------------------------------------+---------------------------------------------------------------------------|
+| UKCA / CE marking                                | Yes if placed on market                                                   |
+| Electromagnetic Compatibility Regs 2016 / EMC Dir 2014/30/EU | Yes (BLDC driver = emission source)                           |
+| Radio Equipment Regs 2017 / RED 2014/53/EU       | Yes — Pico 2 W has WiFi/BLE (use pre-certified module, still needs DoC)   |
+| Low Voltage Directive / Electrical Equipment (Safety) Regs 2016 | Only >50 V AC / >75 V DC → likely not                       |
+| RoHS (2012 Regs / 2011/65/EU)                    | Yes — specify RoHS parts and lead-free assembly at PCB fab                 |
+| WEEE                                             | Yes if sold (producer registration)                                       |
+| Machinery Regs / Product Safety (GPSR 2023/988)  | Rotating flywheel → guarding, containment, burst/pinch risk in risk assessment |
+| UK Space Industry Act 2018 / Outer Space Act 1986 | Only if actually launched/operated (licence for the satellite, not the wheel) |
+
+* Sources
+1. CubeSpace CW0017 — https://www.cubesatshop.com/?p=20820
+2. CubeSpace Gen 2 actuators 2023 PDF — https://www.cubesatshop.com/wp-content/uploads/2023/05/CubeSpace-GEN-2-ACTUATORS-2023.pdf
+3. CubeSpace CW0162 — https://www.cubesatshop.com/?p=20822
+4. CubeSpace CW0500 — https://www.cubesatshop.com/?p=20823
+5. Rocket Lab RW-0.003 v3.0 — https://rocketlabusa.com/assets/Uploads/RW-0.003-Datasheet-v3.0.pdf
+6. Rocket Lab RW-0.01 v3.0 — https://rocketlabusa.com/assets/Uploads/RW-0.01-Datasheet-v3.0.pdf
+7. Rocket Lab RW-0.03 v3.0 — https://rocketlabusa.com/assets/Uploads/RW-0.03-Datasheet-v3.0.pdf
+8. Blue Canyon reaction wheels 1/2025 — https://www.bluecanyontech.com/wp-content/uploads/Reaction-Wheels-1_2025.pdf
+9. NanoAvionics SatBus 4RW — https://nanoavionics.com/cubesat-components/cubesat-reaction-wheels-control-system-satbus-4rw/
+10. satsearch NanoAvionics RW0 — https://satsearch.co/products/kongsberg-nanoavionics-cubesat-reaction-wheel
+11. GomSpace GSW-600 datasheet — https://gomspace.com/UserFiles/Subsystems/datasheet/gs-ds-nanotorque-gsw-600-23.pdf
+12. AAC Clyde RW400 — https://www.aac-clyde.space/wp-content/uploads/2021/11/RW400.pdf
+13. Astrofein wheel family 2023 — https://www.astrofein.com/wp-content/uploads/2023/04/ASTROFEIN-Reaction-Wheel-Family_20230425.pdf
+14. Space Inventor WHL-100 — https://satsearch.co/products/space-inventor-whl-50
+15. Space Inventor WHL-1000 — https://space-inventor.com/modules/reaction-wheel
+16. CubeSpace CW10k — https://www.cubesatshop.com/?p=28691
+17. satsearch market overview — https://blog.satsearch.co/2019-07-25-reaction-wheels-an-overview-of-attitude-control-systems-available-on-the-global-marketplace-for-space
+18. EyasSat — https://www.cubesatshop.com/product/eyassat-classroom-satellite/
+19. Tensor Tech ADCS testbed — https://www.cubesatshop.com/product/tensor-tech-adcs-testbed/
+20. OrbiCraft 3D — https://trade.glavkosmos.com/659
+21. ECP 750 CMG (CTU wiki) — https://support.dce.felk.cvut.cz/mediawiki/index.php/Control_moment_gyroscope_by_ECP
+22. Quanser rotary inverted pendulum — https://www.quanser.com/products/rotary-inverted-pendulum/
+23. Quanser controls board — https://www.quanser.com/products/quanser-controls-board/
+24. Twiggs CanSat kit brochure — https://cdn.shopify.com/s/files/1/1467/9104/files/CSK_Product_BrochureV3.pdf
+25. CU Boulder BYOE (ASEE 2021) — https://peer.asee.org/byoe-an-apparatus-for-exploring-small-satellite-estimation-and-control.pdf
+26. Texas A&M LAT (ASEE 2016) — https://peer.asee.org/25582.pdf
+27. Würzburg Float-Sat poster — https://docs.artemis.ase.in.tum.de/cseet2020/wp-content/uploads/2020/10/Muhammad-Faisal-Posters-Faisal-The-Floating-Satellite-Systems-poster.pdf
+28. HSFL ADCS test facility — https://www.hsfl.hawaii.edu/adcs-test-facility-edu/
+29. ERAU 1U RW testbed — https://commons.erau.edu/exhibit/discovery-day/discovery-day-2022/1u-cubesat-reaction-wheel-attitude-control-testbed/
+30. TU Delft ADCS testbed thesis — https://repository.tudelft.nl/record/uuid:38c0d91a-beca-46e2-9f6c-3acc43ba9e46
+31. CubeSat Design Spec Rev 14.1 — https://www.nasa.gov/wp-content/uploads/2018/01/cubesatdesignspecificationrev14_12022-02-09.pdf
+32. ISO 19683:2026 — https://www.iso.org/standard/86540.html
+33. GSFC-STD-7000B GEVS — https://standards.nasa.gov/sites/default/files/standards/GSFC/B/0/gsfc-std-7000b_signature_cycle_04_28_2021_fixed_links.pdf
+34. ECSS-E-ST-60-30C — https://ecss.nl/standard/ecss-e-st-60-30c-satellite-attitude-and-orbit-control-system-aocs-requirements/
+35. ECSS engineering standards index — https://ecss.nl/standards/active-standards/engineering/
+36. Harvard CfA export hardware (USML XV summary) — https://lweb.cfa.harvard.edu/spp/ec/echardware.html
+37. 79 FR 27418 (2014) EAR 9x515 rule — https://www.govinfo.gov/content/pkg/FR-2014-05-13/html/2014-10807.htm
+38. UK Strategic Export Control List Dec 2025 — https://assets.publishing.service.gov.uk/media/69415ba1f065108822537524/uk_export_control_list_2025.pdf
