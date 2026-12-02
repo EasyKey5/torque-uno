@@ -13,3 +13,12 @@ slprj/
 
 # Raw simulation runs (large; regenerate with the scripts; CSV/PNG summaries are tracked)
 MATLAB/*/results/**/*.mat
+
+# KiCad caches, local settings and backups
+**/fp-info-cache
+*.kicad_prl
+*-backups/
+*.kicad_sch-bak
+*.kicad_sch.bak-*
+*.kicad_sch.pre-restore-*
+*-erc.json
