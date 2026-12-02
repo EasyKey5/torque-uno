@@ -18,6 +18,7 @@ if ~isfolder(resDir), mkdir(resDir); end
 M = motor_table();
 thetaRef = -pi/2;
 Dmax = 0.95;
+tStop = 10;                         % s; no slew profile, so allow for overshoot
 runs = cell(numel(M), 1);
 rows = cell(numel(M), 1);
 
@@ -38,7 +39,7 @@ for i = 1:numel(M)
 
     si = Simulink.SimulationInput(mdl);
     si = si.setModelParameter('ReturnWorkspaceOutputs', 'on');
-    si = si.setModelParameter('StopTime', '6');
+    si = si.setModelParameter('StopTime', num2str(tStop));
     out = sim(si);
     close_system(mdl, 0);
 
@@ -55,10 +56,11 @@ for i = 1:numel(M)
 
     iOut = find(abs(r.th - thetaRef) > deg2rad(1), 1, 'last');
     pe = r.v .* r.i;                              % electrical power into the motor
-    slew = r.t <= 4;
+    slew = r.t <= tStop - 2;
     row.Motor = string(m.name);
     row.SpeedCase_rpm = m.rpmCase;
     row.Price_GBP = m.price;
+    row.Reach_s = r.t(find(abs(r.th - thetaRef) <= deg2rad(1), 1));   % first time within 1 deg
     row.Settle_s = r.t(min(iOut + 1, numel(r.t)));
     row.Overshoot_pct = max(0, max(sign(thetaRef)*(r.th - thetaRef))) / abs(thetaRef) * 100;
     row.FinalError_deg = rad2deg(r.th(end) - thetaRef);
@@ -71,8 +73,8 @@ for i = 1:numel(M)
     row.CopperLoss_J = trapz(r.t(slew), m.R * r.i(slew).^2);
     row.EnergyIn_J = trapz(r.t(slew), max(pe(slew), 0));
     row.PeakPower_W = max(pe);
-    row.MeanPower_W = row.EnergyIn_J / 4;
-    row.HoldPower_W = mean(max(pe(r.t > 5), 0));
+    row.MeanPower_W = row.EnergyIn_J / (tStop - 2);
+    row.HoldPower_W = mean(max(pe(r.t > tStop - 1), 0));
     row.Assumed = string(m.assumed);
     rows{i} = row;
     fprintf('%-26s settle %.2f s, peak %.0f rpm, %.2f A, %.2f V\n', m.name, ...
@@ -128,7 +130,7 @@ tl = tiledlayout(fig, 2, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
 vals = {T.VoltsUsed_pct, T.CurrentUsed_pct, T.EnergyIn_J, T.Price_GBP};
 ttl = ["Peak voltage used (% of " + sprintf('%.2f', 0.95*Vin) + " V available)", ...
     "Peak current (% of the motor's continuous rating)", ...
-    "Electrical energy for the slew (J, first 4 s)", "Motor price (GBP)"];
+    "Electrical energy for the slew (J, first 8 s)", "Motor price (GBP)"];
 for k = 1:4
     ax = nexttile(tl);
     b = barh(ax, vals{k}, 'FaceColor', 'flat'); b.CData = cols;

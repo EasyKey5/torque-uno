@@ -40,19 +40,20 @@ From the datasheets, phase-to-phase. Values marked * are not published and are e
 | maxon EC 20 flat 351007 | 3000 rpm   | 11.8        | 7.45  | 0.754  | 5.1                   | 0.051 A         | 0.655 A           | £125.26 | RS 774-0525           |
 | Faulhaber 2214S012BXT R | 3000 rpm   | 17.0        | 6.95  | 0.884  | 3.3                   | 0.039 A         | 0.66 A            | £160.20 | RS 184-6933           |
 | Faulhaber 2214S006BXT R | 6000 rpm   | 9.58        | 2.42  | 0.271  | 3.3                   | 0.062 A         | 1.18 A            | £160.20 | RS 184-6932           |
-| DFRobot FIT1034         | 1500 rpm   | 43.4        | 5.1   | 2.8    | 40*                   | 0.07 A*         | 0.8 A*            | ~£21    | Grobotronics (Greece) |
+| DFRobot FIT1034         | 1500 rpm   | 43.4        | 5.1   | 2.8    | 40*                   | 0.07 A*         | 0.4 A (1 A max)   | £14.11  | Mouser UK 426-FIT1034 |
 | iFlight iPower GM2804   | 600 rpm    | 56.8*       | 9.0   | 2.8*   | 40*                   | 0.09 A          | 0.8 A             | £33.00  | iFlight EU            |
 | Mercury DM3505EC        | 600 rpm    | 80          | 6.34  | 1.08   | 56                    | 0.04 A*         | 1.1 A             | ~£40    | SparkFun ROB-27478    |
 
 - *Motor friction:* the Faulhaber 2232 datasheet gives it directly (0.46 mN·m static plus 1.1e-4 mN·m per rpm). For the others it is the no-load current times Kt, split 40% constant and 60% proportional to speed.
+- *FIT1034 rating:* corrected on 2026-11-17 to 0.4 A rated, 1 A maximum (DFRobot wiki spec table). The fixed-profile and step-test results below used the earlier 0.8 A estimate; only the torque-aware results were re-run.
 - *GM2804 Kt:* from its listed no-load speed (about 168 rpm/V); its "load current 0.8 A" is used as the rating.
 
 * Results
 #+CAPTION: Body angle, wheel speed, current, voltage and power for each motor.
-[[file:../MATLAB/07-motor-comparison/results/slew_traces_9V.png]]
+[[file:../MATLAB/07-motor-comparison/results/with-profile/slew_traces_9V.png]]
 
 #+CAPTION: Peak voltage and current use, energy for the slew, and price.
-[[file:../MATLAB/07-motor-comparison/results/motor_summary_9V.png]]
+[[file:../MATLAB/07-motor-comparison/results/with-profile/motor_summary_9V.png]]
 
 | Motor                   | Price   | Settled within ±1° | Overshoot | Peak wheel speed | Peak current | Share of rating | Peak voltage | Share of 8.55 V | Winding heat | Energy in (4 s) | Peak power | Power to hold speed |
 |-------------------------+---------+--------------------+-----------+------------------+--------------+-----------------+--------------+-----------------+--------------+-----------------+------------+---------------------|
@@ -77,11 +78,68 @@ All motors end within 0.09° of the target at 6 s. Results are with speed-demand
 - *Wheel speed left over.* The wheel ends at about 40% of its cap, not zero. Turntable friction takes momentum from the body during the slew, and the wheel has to carry it. Repeated slews in one direction would approach the cap for every motor alike.
 - *Smooth current.* With the speed demand smoothed, each motor's current is a clean curve: a pulse while accelerating, a small steady current while cruising, and a negative pulse while braking. Firmware should smooth the demand the same way.
 
+* Step test without the slew profile (2026-11-17)
+The profiled slew above asks every motor for the same gentle motion, so they all look identical. To separate them, the Speed Profiler was removed from =rw_averaged.slx=: the −90° target now goes straight into the position loop as a step. Each motor is then limited only by its own torque, voltage and speed cap.
+- *Current limit per motor:* the lower of the 1.5 A inverter limit and the motor's continuous rating, so the torque limit is Kt × that current.
+- *Run length:* 10 s instead of 6 s, to leave room for overshoot. Energy is taken over the first 8 s.
+- *Unchanged:* gains, wheel sizing, 9 V supply, body inertia 0.002 kg·m², speed-demand smoothing. The position loop's output is still clamped at the speed cap, with anti-windup.
+- *Previous version:* the fixed-profile model is kept as =rw_averaged_with_profile.slx= and its results in =results/with-profile/=. The step-test figures were not kept: =results/= now holds the torque-aware run below.
+
+
+| Motor                   | Price   | Torque limit | Settled within ±1° | Overshoot | Error at 10 s | Peak wheel speed | Winding heat (8 s) | Energy in (8 s) |
+|-------------------------+---------+--------------+--------------------+-----------+---------------+------------------+--------------------+-----------------|
+| Mercury DM3505EC        | ~£40    | 88 mN·m      | 0.52 s             | 0.8%      | 0.00°         | 645 rpm          | 1.16 J             | 1.27 J          |
+| iFlight iPower GM2804   | £33.00  | 45 mN·m      | 0.98 s             | 5.8%      | 0.00°         | 619 rpm          | 2.51 J             | 2.85 J          |
+| DFRobot FIT1034         | ~£21    | 35 mN·m      | 1.26 s             | 11%       | 0.00°         | 1548 rpm         | 2.58 J             | 3.27 J          |
+| Faulhaber 2232S012BX4   | £213.44 | 17 mN·m      | 2.72 s             | 29%       | 0.00°         | 3029 rpm         | 8.87 J             | 9.32 J          |
+| Faulhaber 2214S006BXT R | £160.20 | 11.3 mN·m    | 6.39 s             | 47%       | −0.02°        | 6038 rpm         | 21.4 J             | 22.7 J          |
+| Faulhaber 2214S012BXT R | £160.20 | 11.2 mN·m    | 6.45 s             | 47%       | −0.02°        | 3023 rpm         | 19.5 J             | 19.7 J          |
+| maxon EC 20 flat 351006 | £105.43 | 8.6 mN·m     | not settled        | 56%       | −10.1°        | 2937 rpm         | 26.7 J             | 26.9 J          |
+| maxon EC 20 flat 351007 | £125.26 | 7.7 mN·m     | not settled        | 55%       | +14.0°        | 2813 rpm         | 25.4 J             | 25.6 J          |
+
+- Every motor hits its current limit and its speed cap; all but the maxon 351006 also reach the full 8.55 V.
+- The order follows the torque limit. The 600 rpm gimbal motors and the FIT1034 have 3–10 times the torque of the 3000 rpm motors, so they stop the body before overshooting far.
+- The two maxon motors never settle: they oscillate ±10–14° around the target, switching between full positive and full negative current, at about 3 W.
+- This oscillation is partly a controller effect, not only a motor one. The gains give every motor the same loop speed, which the low-torque motors can't follow once their current saturates. A position loop that limits its speed demand to what each motor can brake from would settle them, more slowly. So this test shows which motors have torque in hand, but the settling times of the weaker motors depend on the controller.
+
+* Torque-aware slew (2026-11-17)
+To settle the weaker motors without hiding the differences, the Speed Profiler was put back into =rw_averaged.slx=, but its limits are now set per motor from that motor's own capability (in =motor_params.m=) instead of one gentle profile for all:
+- *Acceleration limit:* 70% of the body acceleration the motor's torque allows, after its own friction and the turntable's breakaway friction: =slew_acc_max = 0.7 (Kt·I_max − 1.2·C0 − 1.2 mN·m) / J_body=. The 30% margin covers tracking error and the loss of voltage headroom at speed.
+- *Rate limit:* 80% of the body rate reached with the wheel at its speed cap: =slew_rate_max = 0.8 · k · rpmCase=, where k is body rate per wheel rpm. This is about 2.9 rad/s for every motor, because every wheel is sized for the same momentum.
+- *Current limit, run length, gains:* as in the step test.
+- *FIT1034 rating corrected:* DFRobot's spec table gives 0.4 A rated and 1 A maximum, not the 0.8 A estimated before, so its current limit is now 0.4 A. The table below is the re-run with 0.4 A; with 0.8 A it reached the target in 0.69 s.
+- *New metric:* "first within 1°" is the time the body first reaches the target band, before any overshoot is corrected.
+
+#+CAPTION: Torque-aware slew: body angle, wheel speed, current, voltage and power.
+[[file:../MATLAB/07-motor-comparison/results/slew_traces_9V.png]]
+
+#+CAPTION: Torque-aware slew: peak voltage and current use, energy and price.
+[[file:../MATLAB/07-motor-comparison/results/motor_summary_9V.png]]
+
+| Motor                   | Price   | Acceleration limit | First within 1° | Settled within ±1° | Overshoot | Peak wheel speed (% of cap) | Peak current (% of rating) | Peak voltage (% of 8.55 V) | Winding heat (8 s) | Energy in (8 s) | Peak power |
+|-------------------------+---------+--------------------+-----------------+--------------------+-----------+-----------------------------+----------------------------+----------------------------+--------------------+-----------------+------------|
+| Mercury DM3505EC        | ~£40    | 29.8 rad/s²        | 0.60 s          | 1.74 s             | 6.8%      | 581 rpm (97%)               | 88%                        | 100%                       | 0.81 J             | 1.08 J          | 8.3 W      |
+| iFlight iPower GM2804   | £33.00  | 14.6 rad/s²        | 0.66 s          | 1.79 s             | 6.1%      | 555 rpm (92%)               | 90%                        | 93%                        | 1.21 J             | 1.51 J          | 5.4 W      |
+| Faulhaber 2232S012BX4   | £213.44 | 5.3 rad/s²         | 0.93 s          | 1.97 s             | 4.1%      | 2683 rpm (89%)              | 89%                        | 85%                        | 1.85 J             | 2.39 J          | 5.5 W      |
+| DFRobot FIT1034         | £14.11  | 5.1 rad/s²         | 0.95 s          | 1.97 s             | 4.1%      | 1335 rpm (89%)              | 89%                        | 87%                        | 0.44 J             | 1.05 J          | 2.4 W      |
+| Faulhaber 2214S006BXT R | £160.20 | 3.4 rad/s²         | 1.17 s          | 2.09 s             | 3.0%      | 4464 rpm (74%)              | 88%                        | 76%                        | 2.08 J             | 2.88 J          | 5.8 W      |
+| Faulhaber 2214S012BXT R | £160.20 | 3.4 rad/s²         | 1.18 s          | 2.09 s             | 3.0%      | 2234 rpm (74%)              | 88%                        | 85%                        | 1.87 J             | 2.07 J          | 3.6 W      |
+| maxon EC 20 flat 351006 | £105.43 | 2.5 rad/s²         | 1.39 s          | 2.16 s             | 2.3%      | 1991 rpm (66%)              | 87%                        | 51%                        | 2.24 J             | 2.34 J          | 3.2 W      |
+| maxon EC 20 flat 351007 | £125.26 | 2.2 rad/s²         | 1.49 s          | 2.19 s             | 2.0%      | 1906 rpm (64%)              | 87%                        | 69%                        | 2.19 J             | 2.29 J          | 2.9 W      |
+
+- *All eight settle.* No oscillation; final error under 0.01°. Each motor runs at 87–90% of its current limit while accelerating and braking.
+- *The order follows torque.* The DM3505EC reaches the target in 0.60 s, the maxon 351007 in 1.49 s. The two 600 rpm gimbal motors are the fastest. At its 0.4 A rating the FIT1034 has about the same torque as the Faulhaber 2232 and ties with it (0.95 s against 0.93 s), at the lowest energy (1.05 J) and peak power (2.4 W) of the 1500–6000 rpm motors and about a fifteenth of the price.
+- *Strong motors hit the rate limit.* The 600 rpm gimbal motors, the FIT1034 and the Faulhaber 2232 accelerate fast enough to reach about 90% of their speed cap; the weaker motors brake before they get there. So above roughly 10 rad/s² the slew time is set by the wheel's speed cap (its momentum), not by the motor.
+- *Settling is slower than arrival.* After first reaching the band, every motor overshoots by 2–7% (the faster ones most) and takes about another 1 s to creep back within ±1°. This tail comes from the position loop's integrator and is the same for all, so "first within 1°" separates the motors better.
+- *Voltage.* The DM3505EC touches the full 8.55 V near top speed, so it has no voltage in hand at this acceleration. At 0.4 A the FIT1034 peaks at 87%. SVPWM on hardware gives about 15% more.
+- *FIT1034 peak current.* 0.4 A is its continuous rating; its 1 A maximum would allow about 2.5 times the acceleration for a slew lasting under a second, if the winding temperature allows. Not simulated.
+- *Power.* Peak electrical power is 2.9–8.3 W, above the 2 W budget (PWR-01) for under a second. Energy per slew is 1.1–2.9 J, about 2–5 times the gentle fixed-profile slew: a faster slew costs energy.
+
 * Body inertia sweep (2026-11-12)
 The runs above assume a body inertia of 0.002 kg·m². The 10×10 extrusion frame is estimated at 0.0008–0.0015 kg·m² for the whole body, so the slew was repeated for the three suggested motors at 0.0008, 0.0015, 0.002 and 0.004 kg·m², with the gains re-derived for each inertia. Run with =run_body_inertia_sweep()=.
 
 #+CAPTION: Peak wheel speed, current, voltage and slew energy against body inertia. Dashed lines: frame estimate range.
-[[file:../MATLAB/07-motor-comparison/results/body_inertia_sweep.png]]
+[[file:../MATLAB/07-motor-comparison/results/with-profile/body_inertia_sweep.png]]
 
 | Motor                   | Body inertia (kg·m²) | Settled within ±1° | Overshoot | Peak wheel speed (% of cap) | Peak current (% of rating) | Peak voltage (% of 8.55 V) | Energy in (4 s) |
 |-------------------------+----------------------+--------------------+-----------+-----------------------------+----------------------------+----------------------------+-----------------|
