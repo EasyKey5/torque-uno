@@ -173,6 +173,20 @@
 			)
 		)
 	)
+	(symbol_instances
+		(path "/1bd109b3-de95-4293-8799-6e37c6aa05ed/2e68e18c-d6fa-411c-b64f-78aae8f1a0f9/cbec7e0b-ea7c-4335-971b-51b104768133"
+			(reference "U1")
+			(unit 1)
+			(value "TSR 0.5-2450")
+			(footprint "")
+		)
+		(path "/1bd109b3-de95-4293-8799-6e37c6aa05ed/2e68e18c-d6fa-411c-b64f-78aae8f1a0f9/348d7747-4f21-4c20-8b0e-9ab960b2c4c8"
+			(reference "Q1")
+			(unit 1)
+			(value "DMP4065S")
+			(footprint "")
+		)
+)
 	(sheet_instances
 		(path "/"
 			(page "1")
