@@ -4,6 +4,27 @@
 # Drafted with Claude on 2026-11-26 from pcb-design.org (AI Tier 2: reword
 # anything reused in an assessed report). Pins are given by NAME, not number:
 # check each against the symbol you place. [CHECK] = confirm in the datasheet.
+# 4 Dec 2026: part choices superseded by bom.org, see section 0.
+
+* 0. SUPERSEDED PARTS (read first, 4 Dec 2026)
+Part choices in sections 2–5 below are from 26 Nov and are out of date. *bom.org is the source of truth*; use this guide only for sheet structure and net-naming ideas. Changes since this guide was written:
+| In this guide                         | Now (bom.org)                                                        |
+|---------------------------------------+----------------------------------------------------------------------|
+| J1 Amass XT30PW-M                     | JST VH 2-way B2PS-VH, RS 820-1144                                    |
+| Q1 AOD4185 (DPAK)                     | Diodes DMP4065S-7 (SOT-23), RS 718-560                               |
+| D1 BZT52C15                           | onsemi MMSZ5245BT1G 15 V, RS 545-3162                                |
+| C1 220 µF polymer                     | Panasonic EEHZF1V101P 100 µF 35 V hybrid, RS 211-0550                |
+| U1 LMR51420 + L1, C7, R4, R5          | TRACO TSR 0.5-2450 module (no inductor or FB divider), RS 817-9400   |
+| C8, C9 22 µF                          | 10 µF 25 V 1206 (GRM31CR71E106KA12L)                                 |
+| D3 B5819W                             | onsemi SS14 (SMA), RS 739-0467                                       |
+| U3 78L12 (generic)                    | ST L78L12ABUTR, RS 686-9473                                          |
+| FB1, C10, C11, +5VA rail              | Dropped                                                              |
+| U2 REF5025, REF2V5, C12–C14           | Dropped (no external ADC)                                            |
+| DRV8300 on =bridge=, GVDD             | 3 × IRS2008S (SD active-HIGH); GVDD = IRS2008 VCC                    |
+| Vbus divider → GP26 (VBUS_SENSE)      | Divider → MCP3221 on I2C1; GP26–28 = phase currents A, B, C          |
+| INA181 DC-link sense                  | INA240A1 (4 total), 33 mΩ shunts                                     |
+| ADS8353, ICM-42688-P, ext. gyro header | Dropped; IMU is LSM6DSV16X                                          |
+| Sheets power_in, rails, bridge, sense, trip, mcu, imu | Repo has power, power_in, inverter, mcu, imu           |
 
 * 1. Project setup (KiCad 8/9)
 - New project =torque-uno-main= in =hardware/kicad/=.

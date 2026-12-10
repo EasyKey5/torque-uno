@@ -1,0 +1,86 @@
+#+TITLE: PCB decision review (2 Dec 2026)
+#+STARTUP: showall
+
+# Independent review of bom.org as of 2 Dec (commit 56162ad). Findings only:
+# nothing in bom.org or the schematic was changed. Stock for suggested
+# replacements NOT verified unless stated.
+
+* Scope and what was checked
+- bom.org, pcb-design.org, schematic-guide.org, hardware/torque-uno/*.kicad_sch.
+- Only =power.kicad_sch= has content. =inverter=, =mcu=, =imu=, =power_in= sheets are empty, so the bridge/trip wiring (incl. the Q̄ fix) can only be checked against bom.org text, not a schematic.
+- Datasheets read: Infineon IRS2008S/M (May 2024), ST LSM6DSV16X (DS13510 Rev 3).
+
+Checked and OK: trip threshold maths, INA240 output range at 3.3 V, LM339 common-mode range on 5 V, IRS2008 IN threshold vs 3.3 V logic (V_IH 2.5 V), all VBUS-side ratings vs 29.2 V TVS clamp (TSR 32 V, L78L12 35 V, C1/C2/C3 35 V, Q1 −40 V, INA240 80 V), P-FET orientation and zener clamp, SS14 as bootstrap diode (40 V), 1 µF bootstrap cap (≫ 10 Q_g).
+
+\[
+V_{\text{out}} = 1.65 + 20(0.033)I = 1.65 + 0.66\,I \;\Rightarrow\; \pm1.5\ \text{A} \to 2.64 / 0.66\ \text{V}
+\]
+
+* Errors (FIXED 4 Dec in bom.org, schematic-guide.org and power.kicad_sch D1; not committed)
+** E1. IRS2008 shutdown polarity is labelled both ways in bom.org
+Bridge table says "IN + /SD"; the trip notes say SD is active-high. Datasheet: pin 3 "SD", thresholds V_SD,TH+ 2.5 V / V_SD,TH− 0.8 V, "shutdown input turns off both channels": high = off. The trip-note logic (Q̄ → SD) is right; fix the bridge-table label so the schematic isn't drawn from the wrong one.
+
+** E2. schematic-guide.org is fully stale
+Still specifies XT30, AOD4185, LMR51420, DRV8300, REF5025, +5VA, Vbus on GP26. Mark it superseded or update before drawing more sheets from it. In =power.kicad_sch=, D1's value is still "BZT52C15" (now MMSZ5245BT1G).
+
+** E3. Parts missing from the BOM
+| Missing                                     | Why                                                                 |
+|---------------------------------------------+---------------------------------------------------------------------|
+| 2 × 2.2 kΩ, I2C0 pull-ups (AS5600)          | pcb-design.org plans them; BOM only has I2C1 4.7 kΩ                  |
+| 3 × local ceramic per bridge leg (≥ 1 µF 50 V 1206 + 100 nF) | Hot loop must close at each SO-8, not at the bulk cap |
+| 3 × 100 kΩ pull-down on IRS2008 IN          | No internal pull-down stated (only 3 µA bias); keeps LO/HO defined while the Pico pads are isolated at reset |
+| Latch-state readback to a Pico GPIO (Q or Q̄) | FAULT_N un-asserts once the fault clears, so firmware can't see that a trip latched |
+| Armed LED, fault LED + resistors            | In pcb-design.org indicator table, not in BOM                       |
+| Decoupling counts for IMU, 4 × INA240, MCP3221, latch, 2 × LM339 | "~20 × 100 nF" should be counted per IC once sheets exist |
+
+** E4. Debug series resistors over-dissipate if the probe is shorted
+1 kΩ 0603 on a phase node:
+\[
+P = \frac{16.8^2}{1000} = 0.28\ \text{W} > 0.1\ \text{W (0603)}
+\]
+Use 4.7 kΩ (60 mW) or a 1206. Still fine for debug edges.
+
+* Risks
+** R1. Trip latency from C_FLT = 100 nF
+LM339 sink is 6 mA min, so discharging FAULT_N from 3.3 V to V_IL ≈ 0.8 V:
+\[
+t \approx \frac{C\,\Delta V}{I} = \frac{100\ \text{nF} \times 2.5\ \text{V}}{6\ \text{mA}} \approx 42\ \mu\text{s}
+\]
+Fine for motor overcurrent (di/dt ≈ 6 A/ms → +0.25 A), slow for a hard phase short. Option: 10 nF (≈ 4 µs) and have firmware force a trip (pull FAULT_N) at boot before arming. With E3's IN pull-downs, a random latch state at power-up only gives low-side braking.
+
+** R2. "Pull-up on SD if latch unpowered" doesn't work as intended
+R_EN pulls to +3V3, the same rail as the latch, so it does nothing when the latch is unpowered. Harmless with IN pull-downs (E3); just don't rely on it in the safety argument.
+
+** R3. Bootstrap headroom at the 12.8 V cutoff
+\[
+V_{BS} \approx 12.8 - V_{\text{drop,78L12}}(\approx 1.7) - V_{F,\text{SS14}}(\approx 0.4) \approx 10.7\ \text{V}
+\qquad V_{BSUV+,\max} = 9.8\ \text{V}
+\]
+Under 1 V margin before cap droop. Option (also deletes U3, C15): feed IRS2008 VCC straight from VBUS (recommended range is 10–20 V, abs max 25 V) through 47–100 Ω with a 20 V zener (e.g. MMSZ5250B) to clamp TVS surges. Gives V_BS ≈ 12.2 V at cutoff and V_GS ≤ 16.8 V (FET rating ±20 V). Stock unverified.
+
+** R4. Gyro drift vs CTR-01
+LSM6DSV16X G_OffDr = ±0.006 dps/°C (typ, characterisation only):
+\[
+\Delta T_{\max} \approx \frac{0.017}{0.006} \approx 2.8\ ^\circ\text{C}
+\]
+Needs in-run temperature compensation and thermal separation. ST's community forum also has a thread on abrupt bias changes in 2025-batch LSM6DSV parts (not checked in detail). Option: put back a DNP 6-pin footprint for an external gyro; it costs nothing.
+
+** R5. Stock still unclear
+Shunts RS 231-3962 (page shows both "140 ready" and "temporarily out of stock"), C8/C9 RS 247-8162, VH housing RS 820-1172 and crimps RS 762-0702. Check the dispatch line before ordering.
+
+** R6. Height
+TSR (10.2 mm), C1 (10.2 mm) and J_DBG (≈ 11 mm) all exceed the ≤ 10 mm budget in pcb-design.org. Check against the 1U envelope.
+
+** R7. Fine-pitch hand assembly
+LGA-14 IMU and 74LVC1G74 VSSOP-8 (0.5 mm pitch) need a stencil. 74LVC1G74DP (TSSOP-8, 0.65 mm) is easier to place; stock unverified.
+
+* Improvements and cost
+| #  | Change                                                                 | Gain                                                   |
+|----+------------------------------------------------------------------------+--------------------------------------------------------|
+| I1 | C8/C9: TSR needs no C_out. Use one 10 µF 16 V 0805 from Farnell, or omit | Removes a stock-unclear part                          |
+| I2 | Shunts: 3 W is overkill (74 mW at 1.5 A). Any 33 mΩ 1 % ≥ 0.5 W 2512/2010 in stock works | Stock flexibility                         |
+| I3 | DC-link INA240 only feeds a comparator; a low-side shunt could go straight to an LM339 at 49.5 mV with an RC | Saves £2.85 and a TSSOP; less margin vs noise, optional |
+| I4 | Q1 DMP4065S (SOT-23): 1.5 A trip → 0.23 W, ≈ +55 °C. OK for normal running (< 1 A); a DPAK only needed if continuous > 1.5 A | None needed |
+| I5 | DMN6040SSD backup is cheaper per part but costs the same per pack (£7.40 vs £8) | Keep DMTH6016LSD |
+
+Sources: [[https://www.infineon.com/assets/row/public/documents/24/49/infineon-irs2008s-m-datasheet-en.pdf][IRS2008 datasheet]], [[https://cdn.sparkfun.com/assets/4/1/8/e/2/lsm6dsv16x.pdf][LSM6DSV16X datasheet]], [[https://community.st.com/mems-sensors-48/gyroscope-data-of-the-lsm6dsv-from-the-2025-production-batch-exhibits-abrupt-bias-changes-160974][ST forum: LSM6DSV 2025 bias changes]].

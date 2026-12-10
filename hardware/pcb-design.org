@@ -9,9 +9,10 @@
 # or distributor today. Stock was NOT rechecked for anything new here.
 # Updated 25 Nov: motor is the FIT1034 (bought), factory assembly, 4-layer, 1U.
 # Updated 1 Dec: HAND assembly in the lab (paste, manual P&P, reflow oven),
-# all parts from RS/Farnell UK stock (no JLC/LCSC). Sensors changed: see bom.org
-# (LSM6DSV16X, Pico ADC instead of ADS8353/REF5025, 3 x INA240A1, 33 mOhm shunts).
-# Sections below that mention JLC, LCSC or the ICM-42688-P are superseded.
+# all parts from RS/Farnell UK stock (no JLC/LCSC). bom.org now supersedes the
+# part choices here: LSM6DSV16X; Pico ADC on 3 phases + MCP3221 for Vbus (no
+# ADS8353/REF5025); 4 x INA240A1, 33 mOhm shunts; DMTH6016LSD FETs; 3 x IRS2008S
+# (no DRV8300/AND gates); 2 x LM339DT + 74LVC1G74 trip at 1.5 A.
 
 * Design basis
 | Item             | Value                                                                                  | Source / status                                     |

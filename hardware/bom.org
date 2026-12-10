@@ -1,16 +1,17 @@
 #+TITLE: torque-uno main board --- BOM (living)
 #+STARTUP: showall
 
-# Started 1 Dec 2026. Rules: UK stock at RS or Farnell, ships now (read the
+# Started 1 Dec 2026. Updated 4 Dec: fixes E1, E3, E4 from review-2026-12-02.org. Rules: UK stock at RS or Farnell, ships now (read the
 # dispatch line, not "available to order"). Hand assembly in the lab (paste,
 # manual pick-and-place, reflow oven): passives 0603 or larger.
+# 10 Dec: battery is now 3S protected 18650 (centred on the PCB back side, Tama; was 4S). Low-battery cutoff raised to 3.5 V/cell = 10.5 V: IRS2008 VCCUV+/VBSUV+ max 9.8 V, UV- max 9.0 V; at 9.6 V GVDD ≈ 9.3 V, VBS ≈ 8.9 V would fail on worst-case parts (proposed 10 Dec, PWR-05 to update).
 # Stock: VERIFIED = dispatch line read; TAMA = Tama checked; UNVERIFIED = not checked.
 # Status: DECIDED = Tama chose; PROPOSED = suggested, not yet confirmed.
 
 * Sensors and current sense
 | Ref        | Qty | Part / value                         | Package     | Supplier, code       | Unit £ | Stock                                  | Status   |
 |------------+-----+--------------------------------------+-------------+----------------------+--------+----------------------------------------+----------|
-| U_IMU      |   1 | ST LSM6DSV16XTR 6-axis IMU           | LGA-14 2.5×3 | RS 261-5023         |   3.95 | TAMA: ready to ship                    | DECIDED  |
+| U_IMU      |   1 | Adafruit LSM6DSOX 6-DoF breakout (4438) on a 1×7 0.1 in socket over SPI: Vin(+3V3), GND, SCK, SDA=MOSI, DO=MISO, CS, INT1 (replaces bare LSM6DSV16X LGA: no stencil, Tama 10 Dec) | breakout, 0.1 in header | The Pi Hut (£11) | 11.00 | "In stock" (web fetch 10 Dec, confirm) | DECIDED 10 Dec |
 | (motor)    |   - | AS5600 encoder, built into FIT1034   | -           | bought               |      - | -                                      | DECIDED  |
 | U_ISA,B,C  |   3 | TI INA240A1PWR, phase current amp (A, B, C; Tama 1 Dec: measure all three)    | TSSOP-8     | RS 226-4772 (pack 5) |   2.85 | TAMA: in stock, in basket              | DECIDED  |
 | U_ISDC     |   1 | TI INA240A1PWR, DC-link amp          | TSSOP-8     | RS 226-4772 (same pack) | -   | as above                               | DECIDED  |
@@ -18,10 +19,11 @@
 | R_FA,FB,FC |   3 | 100 Ω 1% ADC filter                  | 0805        | RS Pro, TBD          |      - | UNVERIFIED                             | DECIDED  |
 | C_FA,FB,FC |   3 | 10 nF C0G ADC filter                 | 0805        | TBD                  |      - | UNVERIFIED                             | DECIDED  |
 
-| U_VADC     |   1 | Microchip MCP3221A5T-I/OT 12-bit I2C ADC for Vbus (addr 0x4D), on +3V3, I2C1 GP10/11 | SOT-23-5 | RS 772-8758 (5) | 1.20 | VERIFIED 1 Dec: "15 ready to ship" (+1,325 from 8 Dec) | DECIDED  |
-| R_I2C1     |   2 | 4.7 kΩ I2C1 pull-ups                 | 0603        | TBD                  |      - | UNVERIFIED                             | DECIDED  |
+| U_MUX      |   1 | TI SN74LVC1G3157DBVR 2:1 analog switch on +3V3: B0 = IC (filtered), B1 = VBUS_SENSE, A → GP28, S = MUX_SEL GPIO (replaces MCP3221, Tama 8 Dec) | SOT-23-6 | RS 809-6009 (pack 20, £3.70) | 0.19 | VERIFIED 8 Dec: "280 unit(s) ready to ship" | DECIDED 8 Dec |
+| (dropped)  |   - | MCP3221A5T-I/OT I2C ADC for Vbus: DROPPED 8 Dec (Kai: avoid external ADCs) | - | - | - | - | REMOVED |
+| R_I2C1     |   - | 4.7 kΩ I2C1 pull-ups: DROPPED 8 Dec with MCP3221 (GP10/11 freed) | - | - | - | - | REMOVED |
 
-ADC pins: GP26 = phase A, GP27 = phase B, GP28 = phase C. Vbus divider (100k/10k + 100 nF) moves to the MCP3221 input.
+ADC pins: GP26 = phase A, GP27 = phase B, GP28 = U_MUX output (VBUS_SENSE most of the time, IC ~100 Hz for a plausibility check; FOC uses Ic = −(Ia+Ib)). Vbus divider (100k/10k + 100 nF) feeds U_MUX B1.
 
 Dropped 1 Dec: ADS8353 + REF5025 (Pico ADC used instead), ICM-42688-P and ISM330DHCX (stock), external gyro header, motor NTC, INA181 (not at RS), AD8418.
 
@@ -31,28 +33,34 @@ Dropped 1 Dec: ADS8353 + REF5025 (Pico ADC used instead), ICM-42688-P and ISM330
 | Q_A,B,C    |   3 | Diodes DMTH6016LSD-13 dual N-FET, 60 V, 28 mΩ max, Qg 8.4 nC | SOIC-8 | RS 146-4775 (pack 10) | 0.80 | VERIFIED 1 Dec: "20 ready to ship" (+1,380 from 8 Dec) | DECIDED  |
 | (backup)   |   - | Diodes DMN6040SSD-13, 60 V, 55 mΩ             | SOIC-8  | RS 823-4018 (pack 20)   |   0.37 | VERIFIED 1 Dec: "160 ready to ship"            | ALT      |
 
-| U_GA,GB,GC |   3 | Infineon IRS2008STRPBF half-bridge driver, 200 V, VCC 10–20 V, IN + /SD, internal dead time | SOIC-8 | RS 258-4003 (pack 5) | 0.74 | VERIFIED 1 Dec: "1,665 ready to ship" | DECIDED  |
-| D_BSx, C_BSx | 3+3 | Bootstrap diode + cap per phase (values TBD) [CHECK if driver needs external diode] | SOD-123 / 0805 | TBD | - | UNVERIFIED | DECIDED  |
+| U_GA,GB,GC |   3 | Infineon IRS2008STRPBF half-bridge driver, 200 V, VCC 10–20 V, IN + S̄D̄ (S̄D̄ active-LOW: low = both outputs off; datasheet Fig. 1 and 3, confirmed 7 Dec), 520 ns internal dead time, no internal bootstrap diode | SOIC-8 | RS 258-4003 (pack 5) | 0.74 | VERIFIED 1 Dec: "1,665 ready to ship" | DECIDED  |
+| D_BSx      |   3 | Bootstrap diode, onsemi SS14 40 V 1 A Schottky (external: IRS2008 has none; 40 V > 29.2 V TVS clamp) | SMA | RS 739-0467 (pack 5, shared with D3: 4 of 5 used) | 0.32 | VERIFIED 2 Dec: "1,760 ready to ship" | DECIDED 4 Dec |
+| C_BSx      |   3 | Bootstrap cap 1 µF 50 V X7R (≫ 10 × Qg) | 0805 | see generic passives | - | see generic passives | DECIDED 4 Dec |
+| R_INA,B,C  |   3 | 100 kΩ pull-down on each IRS2008 IN (no internal pull-down stated; holds HO off while the Pico pads are isolated at reset) | 0603 | see generic passives | - | see generic passives | DECIDED 4 Dec |
+| C_LEGx     | 3+3 | Local decoupling per leg, at each SO-8: 1 µF 50 V X7R 0805 + 100 nF 50 V 0603, VBUS to GND (closes the hot loop) | 0805 / 0603 | see generic passives | - | see generic passives | DECIDED 4 Dec |
 | (rejected) |   - | 6EDL04N06PT 3-phase driver, RS 226-6047, 970 ready to ship | DSO-28 | - | 1.83 | VCC min ~13 V > GVDD 10.3–12 V [CHECK] | REJECTED |
 
-Replaces DRV8300 (not at RS). Trip latch drives all three /SD pins, so the SN74LVC08A AND gates go.
+Replaces DRV8300 (not at RS). Trip latch Q drives all three S̄D̄ pins (net DRIVE_EN), so the SN74LVC08A AND gates go.
 
 Replaces CSD88537ND (not at RS). Both alternatives use the standard dual SO-8 pinout (S1 G1 S2 G2 D2 D2 D1 D1) [CHECK datasheet].
 
 * Trip circuit (trip at ±1.5 A; INA240s and comparator thresholds ratiometric to 3.3 V)
 | Ref        | Qty | Part / value                                        | Package    | Supplier, code         | Unit £ | Stock                                              | Status   |
 |------------+-----+-----------------------------------------------------+------------+------------------------+--------+----------------------------------------------------+----------|
-| U_CMP1,2   |   2 | ST LM339DT quad comparator, open collector, on +5V   | SOIC-14    | RS 714-0815 (pack 20)  |   0.13 | VERIFIED 1 Dec: "40 ready to ship"                 | DECIDED  |
-| U_LATCH    |   1 | Nexperia 74LVC1G74DC D flip-flop, on +3V3            | VSSOP-8    | RS 510-550 (pack 10)   |   0.34 | VERIFIED 1 Dec: "220 ready to ship"                | DECIDED  |
+| U_CMP1,2   |   2 | Microchip MCP6569-E/SL quad comparator, open-drain, rail-to-rail input, 56 ns, on +3V3 (replaces LM339 on +5V: +5V rail removed, Tama 10 Dec). Pinout is quad-op-amp style, NOT LM339: KiCad Comparator:MCP6569 | SOIC-14 | RS 649-556 (pack 5, £5.35; RS spec table wrongly says push-pull/2-ch) | 1.07 | VERIFIED 10 Dec (web fetch): "330 unit(s) ready to ship" | DECIDED 10 Dec |
+| U_LATCH    |   1 | Nexperia 74LV74D dual D flip-flop (one half used, other half inputs tied), on +3V3 (SOIC for hand soldering, Tama 10 Dec; replaces 74LVC1G74DC/DP) | SOIC-14 | RS 791-8816 (pack 38, £3.76, "last RS stock": buy soon) | 0.10 | VERIFIED 10 Dec (web fetch): 532 ready to ship | DECIDED 10 Dec |
 | R_W1,R_W3  |   2 | 10.0 kΩ 1% (window string top/bottom)                | 0603       | TBD                    |      - | UNVERIFIED                                         | DECIDED  |
 | R_W2       |   1 | 30.1 kΩ 1% (window string middle)                    | 0603       | TBD                    |      - | UNVERIFIED                                         | DECIDED  |
 | R_D1, R_D2 |   2 | 23.2 kΩ / 10.0 kΩ 1% (DC-link threshold)             | 0603       | TBD                    |      - | UNVERIFIED                                         | DECIDED  |
 | R_FLT      |   1 | 10 kΩ FAULT_N pull-up to 3.3 V                       | 0603       | TBD                    |      - | UNVERIFIED                                         | DECIDED  |
-| C_FLT      |   1 | 100 nF on FAULT_N (power-up clear)                   | 0603       | TBD                    |      - | UNVERIFIED                                         | DECIDED  |
-| R_EN       |   1 | 100 kΩ pull-UP to 3.3 V on latch Q̄ / DRIVE_SD (IRS2008 SD is active-high) | 0603       | TBD                    |      - | UNVERIFIED                                         | DECIDED  |
+| C_FLT      |   1 | 10 nF C0G on FAULT_N (power-up clear; was 100 nF, review R1, Tama 8 Dec: ~4 µs trip; firmware forces a trip at boot before arming) | 0603 | see generic passives | - | - | DECIDED 8 Dec |
+| R_EN       |   1 | 100 kΩ pull-DOWN to GND on latch Q / DRIVE_EN (IRS2008 S̄D̄ is active-low; corrected 7 Dec) | 0603       | TBD                    |      - | UNVERIFIED                                         | DECIDED  |
+| R_ARM      |   1 | 100 kΩ pull-down on ARM (latch CLK), so CLK can't float before firmware runs | 0603 | see generic passives | - | see generic passives | DECIDED 4 Dec |
+| D_ARM, R_ARML | 1+1 | Armed LED, green 0603 + 1 kΩ, from a Pico GPIO (firmware) | 0603 | see generic passives | - | see generic passives | DECIDED 4 Dec |
+| D_FLT, R_FLTL | 1+1 | Fault LED, red 0603 + 1 kΩ, driven by latch Q̄ (high when tripped) to GND (≈ 1.3 mA) | 0603 | see generic passives | - | see generic passives | DECIDED 4 Dec |
 
 Thresholds: window taps 2.641 V / 0.659 V → ±1.50 A on phases A, B, C; DC link 0.994 V → 1.51 A. Seven channels used (three phase windows + DC link), one spare (tie inputs off). One window string feeds all three phase comparator pairs.
-Logic: comparator outputs wired-OR on FAULT_N → latch CLR_N; D = 3.3 V; Pico ARM pin → CLK (rising edge re-arms); Q̄ → all three IRS2008 SD (SD is active-HIGH: ≥2.5 V = shutdown, per datasheet thresholds), so trip or power-up clear forces shutdown. Pull-up on SD keeps the bridge off if the latch is unpowered. Pico can force a trip by pulling FAULT_N low (open-drain GPIO). Replaces TLV1704/TLV1701, SN74LVC1G74, 2 × SN74LVC08A.
+Logic: comparator outputs wired-OR on FAULT_N → latch CLR_N; D = 3.3 V; Pico ARM pin → CLK (rising edge re-arms); Q → DRIVE_EN → all three IRS2008 S̄D̄ (S̄D̄ is active-LOW, datasheet Fig. 1/3; corrected 7 Dec, was wrongly Q̄ + pull-up), so trip or power-up clear (Q = 0) forces shutdown. Pull-down R_EN to GND keeps the bridge off if the latch is unpowered (this also resolves review R2). Pico can force a trip by pulling FAULT_N low (open-drain GPIO). Readback (added 4 Dec): DRIVE_EN (Q) also goes to a Pico GPIO input (pin TBD on the mcu sheet), so firmware can see a latched trip after FAULT_N has gone high again. Replaces TLV1704/TLV1701, SN74LVC1G74, 2 × SN74LVC08A.
 
 * Connectors
 | Ref   | Qty | Part / value                                                     | Mount              | Supplier, code        | Unit £ | Stock                                            | Status   |
@@ -61,7 +69,7 @@ Logic: comparator outputs wired-OR on FAULT_N → latch CLR_N; D = 3.3 V; Pico A
 | J_MOT |   1 | JST XH 3-way, (Q)S3B-XH-SM4-TB(LF)(SN), 2.5 mm, 3 A              | SMD, right angle   | RS 175-5405 (pack 10) |   0.27 | VERIFIED 1 Dec: "450 ready to ship from another location" | DECIDED  |
 | J_ENC |   1 | JST GH 4-way, BM04B-GHS-TBT(LF)(SN), 1.25 mm, mates FIT1034 AS5600 lead | SMD, vertical | RS 752-1769 (pack 5)  |   0.59 | VERIFIED 1 Dec: "5,030 ready to ship"            | DECIDED  |
 | J_DBG |   1 | 2×5 pin header, 2.54 mm, unshrouded (RS PRO), phase debug        | THT, straight      | RS 251-8272 (pack 10) |   0.50 | VERIFIED 1 Dec: "690 ready to ship"              | DECIDED  |
-| R_DBGA,B,C | 3 | 1 kΩ series resistor, phase node → J_DBG (short protection; ~10 ns with 10 pF probe) | 0603 | TBD | - | UNVERIFIED | DECIDED  |
+| R_DBGA,B,C | 3 | 4.7 kΩ series resistor, phase node → J_DBG (was 1 kΩ: 16.8²/1k = 0.28 W into a shorted probe > 0.1 W rating; 4.7 kΩ → 60 mW; ~50 ns with 10 pF probe) | 0603 | see generic passives | - | see generic passives | DECIDED 4 Dec |
 | P_MOT | 1 | JST XHP-3 housing (motor lead, re-crimped)                         | cable              | RS 820-1614 (pack 5)  |   0.09 | VERIFIED 1 Dec: "20,515 ready to ship"           | DECIDED  |
 | T_MOT | 3 | JST SXH-001T-P0.6 crimp, 28–22 AWG                                | cable              | RS 123-5947 (tape 250) |  0.03 | VERIFIED 1 Dec: "1,000 ready to ship"            | DECIDED  |
 | P_BAT | 1 | JST VHR-2N housing (battery lead)                                 | cable              | RS 820-1172 (pack 5)  |   0.12 | UNCLEAR: "In Stock" but only past restock dates shown | DECIDED |
@@ -69,44 +77,48 @@ Logic: comparator outputs wired-OR on FAULT_N → latch CLR_N; D = 3.3 V; Pico A
 
 Replaces XT30PW-M (not at RS as a PCB part; current here is < 2 A). Right-angle GH (SM04B-GHS-TB) is back-ordered to 30 Dec, so vertical. Debug: Pico 2 W USB (serial) and its own SWD pads. J_DBG pinout (odd row / even row): 1 SHA, 2 GND, 3 SHB, 4 GND, 5 SHC, 6 IA, 7 FAULT_N, 8 IB, 9 DRIVE_EN, 10 IC. IA/IB/IC taken at the Pico ADC pins (after the 100 Ω filter). Height ≈ 11 mm above board [CHECK against 1U envelope]. J2 on the old power sheet was a placeholder: dropped.
 
-* Generic passives (consolidated, 0603 unless stated; qty is per board, approximate until schematic is drawn)
+* Generic passives (10 Dec: ALL 0603 → 0805 for hand soldering, Tama; MPNs below are still 0603 and must be re-picked; qty is per board, approximate until schematic is drawn)
 | Value              | Type                  | Size | Qty | Used for                                                    | RS example (tape 100 unless noted)          | Stock                 |
 |--------------------+-----------------------+------+-----+-------------------------------------------------------------+---------------------------------------------+-----------------------|
-| 100 kΩ 1%          | resistor              | 0603 |   3 | Q1 gate pull-down, Vbus divider top, DRIVE_EN pull-down     | Yageo RC0603FR-07100KL, RS 199-5439, £0.60  | VERIFIED: 15,600 ready |
+| 100 kΩ 1%          | resistor              | 0603 |   8 | Q1 gate pull-down, Vbus divider top, ARM pull-down, R_EN pull-up, IRS2008 IN pull-downs ×3, (spare) | Yageo RC0603FR-07100KL, RS 199-5439, £0.60  | VERIFIED: 15,600 ready |
 | 10 kΩ 1%           | resistor              | 0603 |   5 | Vbus divider bottom, window string ×2, DC threshold, FAULT_N | Yageo RC0603FR-0710KL, RS 199-5443, £0.60   | VERIFIED: 11,100 ready |
 | 30.1 kΩ 1%         | resistor              | 0603 |   1 | window string middle                                        | TBD                                         | -                     |
 | 23.2 kΩ 1%         | resistor              | 0603 |   1 | DC-link threshold top                                       | TBD                                         | -                     |
-| 4.7 kΩ 1%          | resistor              | 0603 |   2 | I2C1 pull-ups                                               | TBD                                         | -                     |
-| 1 kΩ 1%            | resistor              | 0603 |   4 | LED, debug header ×3                                        | RC0603FR-071KL back-ordered (reel only)      | NO                    |
+| 4.7 kΩ 1%          | resistor              | 0603 |   3 | debug header series ×3                     | TBD                                         | -                     |
+| 1 kΩ 1%            | resistor              | 0603 |   3 | power, armed, fault LEDs                                    | RC0603FR-071KL back-ordered (reel only)      | NO                    |
 | 100 Ω 1%           | resistor              | 0603 |   3 | ADC filters                                                 | RC0603FR-07100RL back-ordered to 7 Dec       | NO                    |
 | 10 Ω               | resistor              | 0603 |   6 | gate resistors (HO/LO × 3)                                  | TBD                                         | -                     |
-| 100 nF 50 V X7R    | MLCC                  | 0603 | ~20 | IC decoupling, C4, C6, FAULT_N                          | Yageo CC0603KRX7R9BB104 reel only, back-order | NO                  |
-| 10 nF C0G          | MLCC                  | 0603 |   3 | ADC filters                                                 | TBD                                         | -                     |
-| 1 µF 25 V X7R      | MLCC                  | 0805 |  ~8 | C15, C16, IRS2008 VCC ×3, bootstrap ×3                       | TBD                                         | -                     |
+| 2.2 kΩ 1%          | resistor              | 0603 |   2 | I2C0 pull-ups for AS5600 (DNP-able if the motor lead already has them) | Yageo RC0603FR-072K2L, Farnell | UNVERIFIED |
+| 100 nF 50 V X7R    | MLCC                  | 0603 | ~17 | per IC: 4 × INA240, 2 × LM339, 3 × IRS2008 VCC, latch, MCP3221, IMU ×2 (VDD, VDDIO); + C4, C6, FAULT_N; + 3 leg caps (count on schematic) | Yageo CC0603KRX7R9BB104 reel only, back-order | NO                  |
+| 10 nF C0G          | MLCC                  | 0603 |   4 | ADC filters ×3, C_FLT                                                 | TBD                                         | -                     |
+| 1 µF 50 V X7R      | MLCC                  | 0805 |  11 | C15, C16, IRS2008 VCC ×3, bootstrap ×3, bridge leg ×3        | TBD                                         | -                     |
 | 10 µF 35 V X7R     | MLCC                  | 1206 |   3 | C2, C3, C5 (bus / buck input)                               | TBD                                         | -                     |
 | 10 µF 25 V X7R     | MLCC                  | 1206 |   2 | C8, C9 (5 V output)                                         | Murata GRM31CR71E106KA12L, RS 247-8162, £1.88/10 | UNCLEAR: "In Stock" but only past ship dates (19/26 Oct) |
-| Green LED          | LED                   | 0603 |   1 | power LED                                                   | TBD                                         | -                     |
-| Bootstrap diode ×3 | fast/Schottky ≥ 40 V  | SOD-123/SMA | 3 | IRS2008 VB supply [CHECK whether internal]          | SS14 (already in BOM) may do                | -                     |
+| Green LED          | LED                   | 0603 |   2 | power LED, armed LED                                        | Kingbright APTD1608LZGCK, Farnell            | UNVERIFIED            |
+| Red LED            | LED                   | 0603 |   1 | fault LED                                                   | Kingbright APTD1608LSURCK, Farnell           | UNVERIFIED            |
+| Bootstrap diode ×3 | Schottky 40 V         | SMA  |   3 | IRS2008 VB supply (external; confirmed none internal)       | SS14, RS 739-0467 (pack 5, with D3)          | VERIFIED 2 Dec        |
 
 ** Passives buying plan (1 Dec)
 RS sells most 0603 values only in tapes of 100, reels, or back-order (100 Ω, 10 Ω, 4.7k, 100 nF 0603 all back-ordered or reel-only on 1 Dec). Farnell sells cut tape from 1–10 off, so order the generic passives there by MPN and check "in stock" in the basket (my fetch can't read Farnell's dispatch line).
 | Value | MPN (generic, any equivalent OK) | Qty to order | Source |
 |-------+----------------------------------+--------------+--------|
-| 100 kΩ 1% 0603 | Yageo RC0603FR-07100KL | 10 | RS 199-5439 (tape 100, £0.60, 15,600 ready) or Farnell |
+| 100 kΩ 1% 0603 | Yageo RC0603FR-07100KL | 15 | RS 199-5439 (tape 100, £0.60, 15,600 ready) or Farnell |
 | 10 kΩ 1% 0603 | Yageo RC0603FR-0710KL | 10 | RS 199-5443 (tape 100, £0.60, 11,100 ready) or Farnell |
 | 30.1 kΩ 1% 0603 | Vishay CRCW060330K1FKEA | 5 | RS 679-0190 (pack 50, £0.90, 25,300 ready) |
 | 23.2 kΩ 1% 0603 | Yageo RC0603FR-0723K2L | 5 | Farnell |
-| 4.7 kΩ 1% 0603 | Yageo RC0603FR-074K7L | 5 | Farnell |
+| 4.7 kΩ 1% 0603 | Yageo RC0603FR-074K7L | 10 | Farnell |
+| 2.2 kΩ 1% 0603 | Yageo RC0603FR-072K2L | 5 | Farnell |
 | 1 kΩ 1% 0603 | Yageo RC0603FR-071KL | 10 | Farnell |
 | 100 Ω 1% 0603 | Yageo RC0603FR-07100RL | 10 | Farnell |
 | 10 Ω 1% 0603 | Yageo RC0603FR-0710RL | 10 | Farnell |
 | 100 nF 50 V X7R 0603 | Murata GRM188R71H104KA93D | 30 | Farnell |
 | 10 nF 50 V C0G 0603 | Murata GRM1885C1H103JA01D | 5 | Farnell |
-| 1 µF 50 V X7R 0805 | Murata GRM21BR71H105KA12L | 10 | Farnell |
+| 1 µF 50 V X7R 0805 | Murata GRM21BR71H105KA12L | 15 | Farnell |
 | 10 µF 35 V X7R 1206 | Murata GRM31CR7YA106KA12L [CHECK] | 5 | Farnell |
 | 10 µF 25 V X7R 1206 | Murata GRM31CR71E106KA12L, RS 247-8162 (tape 10) | 2 | RS |
 | 10 µF 16 V X7R 0805 | Murata GRM21BR71C106KE51L [CHECK] | 2 | Farnell |
-| Green LED 0603 | Kingbright APTD1608LZGCK | 3 | Farnell |
+| Green LED 0603 | Kingbright APTD1608LZGCK | 4 | Farnell |
+| Red LED 0603 | Kingbright APTD1608LSURCK | 2 | Farnell |
 Rough total ≈ £15–25 (spares included). Kits (e.g. Nova SMR-01 at RS, £143) are not worth it.
 
 * Power sheet (from schematic, parts not yet sourced at RS/Farnell)
@@ -116,23 +128,29 @@ Rough total ≈ £15–25 (spares included). Kits (e.g. Nova SMR-01 at RS, £143
 | F1         |   1 | Littelfuse 0452002.MRL 2 A time-delay, 125 V | 2410 (6.1×2.7 mm) | RS 541-3631 (pack 10) | VERIFIED 1 Dec: 570 ready | DECIDED 2 Dec |
 | Q1         |   1 | Diodes DMP4065S-7 P-FET −40 V, 100 mΩ, VGS ±20 V (replaces AOD4185) | SOT-23 | RS 718-560 (pack 5) | VERIFIED 1 Dec: 2,430 ready | DECIDED 2 Dec |
 | D1         |   1 | onsemi MMSZ5245BT1G 15 V zener, 500 mW, 5 % (replaces BZT52C15-7-F, tape of 200) | SOD-123   | RS 545-3162 (pack 20) | VERIFIED 2 Dec: "560 unit(s) ready to ship", £1.52/pack | DECIDED 2 Dec |
-| D2         |   1 | Littelfuse SMBJ18A TVS                | SMB       | RS 764-5584 (pack 25) | VERIFIED 1 Dec: 325 ready | DECIDED 2 Dec |
+| D2         |   1 | Vishay SMBJ13A-E3/52 TVS, 13 V standoff, VC 21.5 V (was SMBJ18A; 3S pack, Tama 10 Dec: clamp now below IRS2008 VCC abs max so D_GV dropped) | SMB | RS 518-0684 (pack 25, £6.30, "last RS stock") | VERIFIED 10 Dec (web fetch): 1,775 ready to ship | DECIDED 10 Dec |
 | C1         |   1 | Panasonic EEHZF1V101P 100 µF 35 V hybrid polymer (was 220 µF; motor is low current). EEHZF1V101V (RS 211-0551) is back-ordered to Aug 2027 | 8×10 mm SMD | RS 211-0550 (tape 2) | VERIFIED 1 Dec: "366 unit(s) ready to ship" | DECIDED 2 Dec |
 | C2,C3,C5   |   3 | 10 µF 35 V X7R                        | 1206      | TBD            | UNVERIFIED | PROPOSED |
 | C8,C9      |   2 | 10 µF 25 V X7R Murata GRM31CR71E106KA12L (was 22 µF; 22 µF 1206 back-ordered to 2027) | 1206      | RS 247-8162 (tape 10) | UNCLEAR 2 Dec: "In Stock", only past ship dates | DECIDED 2 Dec |
 | C6         |   1 | 100 nF (now 0603; C7 removed with old buck, C11 removed with +5VA) | 0603      | see generic passives | - | DECIDED 2 Dec |
 | C4         |   1 | 100 nF                                | 0603      | TBD            | UNVERIFIED | PROPOSED |
-| C15,C16    |   2 | 1 µF 35 V / 1 µF 25 V (C10 removed with +5VA) | 0805      | TBD            | UNVERIFIED | PROPOSED |
-| U1         |   1 | TRACO TSR 0.5-2450 5 V 0.5 A buck module, 6.5–32 V in (replaces LMR51420/MP2459; no L1, CB, FB divider needed) | SIP-3 THT, 11.5×7.55×10.2 mm | RS 817-9400 (single) | VERIFIED 1 Dec: 75 ready, sold singly, £4.58 | DECIDED  |
+| C16        |   1 | 1 µF 25 V X7R on GVDD node (C15 dropped with U3, 7 Dec) | 0805      | see generic passives | - | PROPOSED |
+| U1         |   1 | TRACO TSR 0.5-2433 3.3 V 0.5 A buck module, 4.75–32 V in (was TSR 0.5-2450 5 V; board is now single 3.3 V, Tama 10 Dec) | SIP-3 THT | RS 817-9407 (single, £5.39) | VERIFIED 10 Dec (web fetch): 10 ready to ship | DECIDED 10 Dec |
 | L1, C7, R4, R5 | - | not needed with TSR module                | -         | -              | -          | DROPPED  |
 | R1–R5      |   5 | 100k, 100k 1%, 10k 1%, 100k 1%, 13.7k 1% | 0603   | TBD            | UNVERIFIED | PROPOSED |
-| U3         |   1 | ST L78L12ABUTR LDO (GVDD), 35 V in    | SOT-89    | RS 686-9473 (pack 25) | VERIFIED 1 Dec: 100 ready | DECIDED 2 Dec |
-| D3         |   1 | onsemi SS14 Schottky 40 V 1 A, +5V → VSYS OR-ing (HY SS14 RS 917-9136 was pack 250) | SMA | RS 739-0467 (pack 5) | VERIFIED 2 Dec: "1,760 unit(s) ready to ship", £1.60/pack | DECIDED 2 Dec |
+| U3         |   - | ST L78L12ABUTR LDO: DROPPED 7 Dec (review R3, Tama): IRS2008 VCC now fed from VBUS | - | - | - | REMOVED |
+| R_GV       |   1 | 100 Ω series VBUS → GVDD (kept as RC filter with C16). D_GV MMSZ5250BT1G 20 V zener DROPPED 10 Dec: 3S max 12.6 V and SMBJ13A clamps at 21.5 V | 0805 | see generic passives | - | DECIDED 10 Dec |
+| D3         |   1 | onsemi SS14 Schottky 40 V 1 A, TSR 3.3 V out → Pico VSYS (~3.0 V) OR-ing, stops USB 5 V back-feeding the TSR (10 Dec) (HY SS14 RS 917-9136 was pack 250) | SMA | RS 739-0467 (pack 5) | VERIFIED 2 Dec: "1,760 unit(s) ready to ship", £1.60/pack | DECIDED 2 Dec |
 | FB1        |   - | Murata BLM18PG221SN1D: DROPPED 2 Dec with C10, C11 and the +5VA rail (no loads after REF5025 removal) | - | - | - | REMOVED |
-| D4, R6     |   2 | Green LED + 1 kΩ                      | 0603      | TBD            | UNVERIFIED | PROPOSED |
+| D4, R6     |   2 | Green LED + 1 kΩ (power LED, +3V3)    | 0603      | see generic passives | UNVERIFIED | PROPOSED |
 
 Removed: U2 REF5025, C12–C14, FB1, C10, C11, +5VA rail. Still generic (not yet sourced): MLCCs C2–C9, C15, C16; resistors R1–R6; LED D4 — plan: Yageo/Murata/RS Pro cut tape from RS.
 Buck is now a TSR 0.5-2450 module. Datasheet (Rev. 7 Feb 2024): no Cin needed below 28 V in, no Cout required, capacitive load 220 µF max. C5/C6 at input and 2 × 10 µF (C8/C9) at output are optional extras. Pack-size rule: singles or small packs only.
 
 * Not yet chosen
 Gate resistors, trip circuit (comparators, latch, gates, thresholds for 3.3 V / 33 mΩ), MCU sheet (Pico 2 W: bought), connectors.
+
+* Checks to do before layout
+- [ ] FIT1034 encoder board: does it already have I2C pull-ups on SDA/SCL? If yes, fit the 2.2 kΩ ENC pull-ups as DNP (Tama, 9 Dec).
+- [ ] FIT1034 encoder cable: pin order and connector type for J_ENC (placeholder 1 +3V3, 2 SDA, 3 SCL, 4 GND, JST GH 4).
+- [ ] Adafruit LSM6DSOX breakout (4438): read physical header pin order off the silkscreen before drawing the IMU socket footprint (10 Dec).

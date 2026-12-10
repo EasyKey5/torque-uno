@@ -22,3 +22,7 @@ MATLAB/*/results/**/*.mat
 *.kicad_sch.bak-*
 *.kicad_sch.pre-restore-*
 *-erc.json
+
+# KiCad autosave and lock files
+\#auto_saved_files\#
+*.lck
