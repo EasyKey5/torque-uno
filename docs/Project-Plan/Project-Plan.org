@@ -91,7 +91,7 @@ The frame will be designed to safely enclose the flywheel and electronics, and t
 | PWR-02 | Runtime on one charge                       | ≥ 30 min                              | Timed test                     |
 | PWR-03 | Energy per 90° slew                         | Report measured value                 | Measured V × I integration     |
 | PWR-04 | Onboard power source                        | Protected 18650 Li-ion batteries, BMS | Design inspection              |
-| PWR-05 | Low-battery cutoff (drive disabled)         | 3.5 V/cell (10.5 V, 3S)               | Bench supply ramp-down test    |
+| PWR-05 | Low-battery cutoff (drive disabled)         | 3.2 V/cell (12.8 V, 4S)               | Bench supply ramp-down test    |
 
 ** Thermal
 | ID     | Requirement                                                        | Value   | Verification   |
