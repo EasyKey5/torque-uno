@@ -58,6 +58,7 @@
 | PWR-02 | Runtime on one charge                       | ≥ 30 min                              | Timed test                     | Agreed                      |
 | PWR-03 | Energy per 90° slew                         | Report measured value                 | Measured V × I integration     | Agreed                      |
 | PWR-04 | Onboard power source                        | Protected 18650 Li-ion Batteries, BMS | Design inspection              | Agreed                      |
+| PWR-05 | Low-battery cutoff (drive disabled)         | 3.5 V/cell (10.5 V, 3S)               | Bench supply ramp-down test    | Agreed                      |
 
 * Thermal
 | ID     | Requirement                                                     | Value   | Verification   | Status                      |
