@@ -25,14 +25,14 @@
 | CTR-08 | Wheel saturation handling                                 | At speed cap: torque limited, flag in telemetry, no runaway            | Test (sustained disturbance to cap); telemetry log | Agreed |
 
 * Physical
-| ID     | Requirement                                      | Value                                       | Verification                 | Status |
-|--------+--------------------------------------------------+---------------------------------------------+------------------------------+--------|
-| PHY-01 | Rotating body fits a 1U CubeSat envelope         | 10 × 10 × 10 cm                             | Measurement                  | Agreed |
-| PHY-02 | Rotating body mass                               | ≤ 1.33 kg (CubeSat spec limit); see budget  | Weighing                     | Agreed |
-| PHY-03 | Body supported on a single vertical axis         | 2 bearings, ground shaft; Aluminium housing | Design inspection            | Agreed |
-| PHY-04 | Overall centre of mass offset from rotation axis | ≤ 2 mm                                      | CAD mass properties          | Agreed |
-| PHY-05 | Bearing friction torque about the vertical axis  | ≤ 3 mN·m                                    | Spin-down test               | Agreed |
-| PHY-06 | Rotation axis vertical                           | Within 0.1°                                 | Spirit level on hub top face | Agreed |
+| ID     | Requirement                                                          | Value                                                                                                                     | Verification                 | Status |
+|--------+----------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------+------------------------------+--------|
+| PHY-01 | Rotating body fits a CubeSat envelope (100 × 100 mm footprint fixed) | 1U: 100 × 100 × 113.5 mm (CDS Rev 14.1); fallback 1.5U: 100 × 100 × 170.2 mm if the WP3 volume budget shows 1U cannot fit | Measurement                  | Agreed |
+| PHY-02 | Rotating body mass                                                   | ≤ 1.33 kg target (CDS limits: 2.00 kg for 1U, 3.00 kg for 1.5U); WP3 mass budget                                          | Weighing                     | Agreed |
+| PHY-03 | Body supported on a single vertical axis                             | 2 bearings, ground shaft; aluminium housing                                                                               | Design inspection            | Agreed |
+| PHY-04 | Overall centre of mass offset from rotation axis                     | ≤ 2 mm                                                                                                                    | CAD mass properties          | Agreed |
+| PHY-05 | Bearing friction torque about the vertical axis                      | ≤ 3 mN·m                                                                                                                  | Spin-down test               | Agreed |
+| PHY-06 | Rotation axis vertical                                               | Within 0.1°                                                                                                               | Spirit level on hub top face | Agreed |
 
 # ** Mass budget (PHY-02)
 # Allocations, to be checked against CAD and weighing.
@@ -52,13 +52,13 @@
 # | Total                                            |           1330 | PHY-02                                     |
 
 * Power
-| ID     | Requirement                                 | Value                                 | Verification                   | Status                      |
-|--------+---------------------------------------------+---------------------------------------+--------------------------------+-----------------------------|
-| PWR-01 | Average power while holding, no disturbance | ≤ 2 W                                 | Measured V × I logged on board | TBD (after motor selection) |
-| PWR-02 | Runtime on one charge                       | ≥ 30 min                              | Timed test                     | Agreed                      |
-| PWR-03 | Energy per 90° slew                         | Report measured value                 | Measured V × I integration     | Agreed                      |
-| PWR-04 | Onboard power source                        | Protected 18650 Li-ion Batteries, BMS | Design inspection              | Agreed                      |
-| PWR-05 | Low-battery cutoff (drive disabled)         | 3.5 V/cell (10.5 V, 3S)               | Bench supply ramp-down test    | Agreed                      |
+| ID     | Requirement                                 | Value                                     | Verification                   | Status                      |
+|--------+---------------------------------------------+-------------------------------------------+--------------------------------+-----------------------------|
+| PWR-01 | Average power while holding, no disturbance | ≤ 2 W                                     | Measured V × I logged on board | TBD (after motor selection) |
+| PWR-02 | Runtime on one charge                       | ≥ 30 min                                  | Timed test                     | Agreed                      |
+| PWR-03 | Energy per 90° slew                         | Report measured value                     | Measured V × I integration     | Agreed                      |
+| PWR-04 | Onboard power source                        | Protected 18650 Li-ion batteries, 3S, BMS | Design inspection              | Agreed                      |
+| PWR-05 | Low-battery cutoff (drive disabled)         | 3.5 V/cell (10.5 V, 3S)                   | Bench supply ramp-down test    | Agreed                      |
 
 * Thermal
 | ID     | Requirement                                                     | Value   | Verification   | Status                      |
@@ -68,9 +68,9 @@
 * Electronics
 | ID     | Requirement                              | Value                                                      | Verification                            | Status |
 |--------+------------------------------------------+------------------------------------------------------------+-----------------------------------------+--------|
-| ELE-01 | Microcontroller                          | ESP32-S3 module on custom PCB                              | Design inspection                       | Agreed |
+| ELE-01 | Microcontroller                          | Raspberry Pi Pico 2 W module on custom PCB                 | Design inspection                       | Agreed |
 | ELE-02 | Motor driver                             | BLDC, own driver on PCB, magnetic encoder on motor         | Design inspection                       | Agreed |
-| ELE-03 | Main PCB                                 | All-in-one, 2-layer                                        | Design inspection                       | Agreed |
+| ELE-03 | Main PCB                                 | All-in-one, 4-layer                                        | Design inspection                       | Agreed |
 | ELE-04 | Wireless command and telemetry to laptop | BLE; telemetry ≥ 50 Hz: angle, rate, wheel speed, bus V, I | Demonstration; logged sample times      | Agreed |
 | ELE-05 | Onboard power measurement                | Battery bus voltage and current sensed on PCB              | Design inspection; check vs bench meter | Agreed |
 
@@ -78,7 +78,7 @@
 | ID     | Requirement                                | Value                                                              | Verification                   | Status                                      |
 |--------+--------------------------------------------+--------------------------------------------------------------------+--------------------------------+---------------------------------------------|
 | SFT-01 | Stop command from laptop disables motor    | Single key/button                                                  | Test before first battery spin | Agreed                                      |
-| SFT-02 | Motor disabled on loss of laptop heartbeat | > 0.5 s                                                            | Test before first battery spin | Agreed                                      |
+| SFT-02 | Motor disabled on loss of laptop heartbeat | ≤ 0.5 s timeout                                                    | Test before first battery spin | Agreed                                      |
 | SFT-03 | Latching power-isolation switch            | Top face of body; isolates battery from all loads                  | Test                           | Agreed                                      |
 | SFT-04 | Flywheel speed hard limit in firmware      | ≤ 600 rpm                                                          | Test                           | Agreed                                      |
 | SFT-05 | Flywheel enclosed                          | Aluminium enclosure; no acrylic or polycarbonate                   | Inspection                     | Agreed                                      |
