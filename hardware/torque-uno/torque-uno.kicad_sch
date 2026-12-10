@@ -7,7 +7,7 @@
 	(lib_symbols)
 	(sheet
 		(at 128.27 27.94)
-		(size 34.29 26.67)
+		(size 35.56 31.75)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -31,7 +31,7 @@
 			)
 		)
 		(property "Sheetfile" "inverter.kicad_sch"
-			(at 128.27 55.1946 0)
+			(at 128.27 60.2746 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -49,7 +49,7 @@
 	)
 	(sheet
 		(at 170.18 27.94)
-		(size 35.56 26.67)
+		(size 36.83 31.75)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -73,7 +73,7 @@
 			)
 		)
 		(property "Sheetfile" "imu.kicad_sch"
-			(at 170.18 55.1946 0)
+			(at 170.18 60.2746 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -90,8 +90,50 @@
 		)
 	)
 	(sheet
+		(at 38.1 71.12)
+		(size 34.29 30.48)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "277aed46-0da0-4045-bff1-077a05f68fa1")
+		(property "Sheetname" "Trip"
+			(at 38.1 70.4084 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "trip.kicad_sch"
+			(at 38.1 102.1846 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "torque-uno"
+				(path "/1bd109b3-de95-4293-8799-6e37c6aa05ed"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
 		(at 81.28 27.94)
-		(size 34.29 25.4)
+		(size 35.56 31.75)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -115,7 +157,7 @@
 			)
 		)
 		(property "Sheetfile" "power.kicad_sch"
-			(at 81.28 53.9246 0)
+			(at 81.28 60.2746 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -132,8 +174,50 @@
 		)
 	)
 	(sheet
+		(at 215.9 27.94)
+		(size 34.29 31.75)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "be2766ba-08c7-4ba4-9cc4-f014b8e1d8b7")
+		(property "Sheetname" "Sense"
+			(at 215.9 27.2284 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "sense.kicad_sch"
+			(at 215.9 60.2746 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "torque-uno"
+				(path "/1bd109b3-de95-4293-8799-6e37c6aa05ed"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
 		(at 36.83 27.94)
-		(size 35.56 25.4)
+		(size 35.56 31.75)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -157,7 +241,7 @@
 			)
 		)
 		(property "Sheetfile" "mcu.kicad_sch"
-			(at 36.83 53.9246 0)
+			(at 36.83 60.2746 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -173,20 +257,6 @@
 			)
 		)
 	)
-	(symbol_instances
-		(path "/1bd109b3-de95-4293-8799-6e37c6aa05ed/2e68e18c-d6fa-411c-b64f-78aae8f1a0f9/cbec7e0b-ea7c-4335-971b-51b104768133"
-			(reference "U1")
-			(unit 1)
-			(value "TSR 0.5-2450")
-			(footprint "")
-		)
-		(path "/1bd109b3-de95-4293-8799-6e37c6aa05ed/2e68e18c-d6fa-411c-b64f-78aae8f1a0f9/348d7747-4f21-4c20-8b0e-9ab960b2c4c8"
-			(reference "Q1")
-			(unit 1)
-			(value "DMP4065S")
-			(footprint "")
-		)
-)
 	(sheet_instances
 		(path "/"
 			(page "1")

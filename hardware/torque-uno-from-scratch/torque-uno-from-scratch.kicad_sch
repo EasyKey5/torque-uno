@@ -1,0 +1,271 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "04dc40c4-a733-450a-9f6b-4ae8aa952748")
+	(paper "A4")
+	(title_block
+		(title "Torque Uno Board")
+		(date "2026-12-07")
+		(rev "0.1")
+	)
+	(lib_symbols)
+	(sheet
+		(at 118.11 30.48)
+		(size 35.56 27.94)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "00de945c-7d6b-4fdb-9c78-04eea64e4d1c")
+		(property "Sheetname" "Bridge"
+			(at 118.11 29.7684 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "bridge.kicad_sch"
+			(at 118.11 59.0046 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "torque-uno-from-scratch"
+				(path "/04dc40c4-a733-450a-9f6b-4ae8aa952748"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 215.9 30.48)
+		(size 33.02 29.21)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "17048b40-d7fd-4b93-9d6d-b2a728a234ea")
+		(property "Sheetname" "Trip"
+			(at 215.9 29.7684 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "trip.kicad_sch"
+			(at 215.9 60.2746 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "torque-uno-from-scratch"
+				(path "/04dc40c4-a733-450a-9f6b-4ae8aa952748"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 68.58 30.48)
+		(size 38.1 27.94)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "520668c1-a130-495a-ae73-714dcaec720b")
+		(property "Sheetname" "MCU"
+			(at 68.58 29.7684 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu.kicad_sch"
+			(at 68.58 59.0046 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "torque-uno-from-scratch"
+				(path "/04dc40c4-a733-450a-9f6b-4ae8aa952748"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 166.37 30.48)
+		(size 34.29 29.21)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "980c54fc-d30f-4bfd-9ffa-75d19abc8c42")
+		(property "Sheetname" "IMU"
+			(at 166.37 29.7684 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "imu.kicad_sch"
+			(at 166.37 60.2746 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "torque-uno-from-scratch"
+				(path "/04dc40c4-a733-450a-9f6b-4ae8aa952748"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 24.13 71.12)
+		(size 31.75 31.75)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "a95d0cf7-7b76-4da9-8ccb-fad72a0cfb46")
+		(property "Sheetname" "Sense"
+			(at 24.13 70.4084 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "sense.kicad_sch"
+			(at 24.13 103.4546 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "torque-uno-from-scratch"
+				(path "/04dc40c4-a733-450a-9f6b-4ae8aa952748"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 22.86 30.48)
+		(size 33.02 26.67)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "be4c54d7-aeba-417d-aae1-211ddf9cf8e4")
+		(property "Sheetname" "Power"
+			(at 22.86 29.7684 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 22.86 57.7346 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "torque-uno-from-scratch"
+				(path "/04dc40c4-a733-450a-9f6b-4ae8aa952748"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

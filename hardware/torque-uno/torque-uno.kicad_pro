@@ -640,6 +640,14 @@
     [
       "1d4ffe93-effc-4c74-a844-c1d28503535c",
       "IMU"
+    ],
+    [
+      "be2766ba-08c7-4ba4-9cc4-f014b8e1d8b7",
+      "Sense"
+    ],
+    [
+      "277aed46-0da0-4045-bff1-077a05f68fa1",
+      "Trip"
     ]
   ],
   "text_variables": {}
